@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "807642052487",
+    "firebase_url": "https://ubers-9fdd2-default-rtdb.europe-west1.firebasedatabase.app",
+    "project_id": "ubers-9fdd2",
+    "storage_bucket": "ubers-9fdd2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:807642052487:android:09f54c0041e97469c0c522",
+        "android_client_info": {
+          "package_name": "com.kbs.saferide"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCDu3UsiegDKI9KrBjfCp6O4AAprHLnYFg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

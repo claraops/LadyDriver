@@ -1,0 +1,28 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "functions": {
+    "source": "functions",
+    "runtime": "nodejs18"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
+  "emulators": {
+    "singleProjectMode": true,
+    "auth": {
+      "port": 6000
+    },
+    "firestore": {
+      "port": 6001
+    },
+    "storage": {
+      "port": 6002
+    },
+    "ui": {
+      "enabled": true,
+      "port": 6003
+    }
+  }
+}

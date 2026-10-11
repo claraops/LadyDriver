@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#F9FAFB">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/gradient_blue_header"
+        android:padding="16dp"
+        android:paddingTop="48dp"
+        android:paddingBottom="20dp">
+
+        <ImageView
+            android:id="@+id/btnBack"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:src="@android:drawable/ic_menu_revert"
+            android:padding="4dp"
+            android:layout_marginEnd="12dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Inscription"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="@android:color/white" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Créer un compte"
+                android:textSize="28sp"
+                android:textStyle="bold"
+                android:textColor="#111827"
+                android:layout_marginTop="8dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Remplissez vos informations"
+                android:textSize="15sp"
+                android:textColor="#6B7280"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="24dp" />
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Nom complet" android:textSize="14sp" android:textStyle="bold" android:textColor="#374151" android:layout_marginBottom="8dp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/input_background" android:gravity="center_vertical" android:paddingHorizontal="16dp" android:layout_marginBottom="16dp">
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@android:drawable/ic_menu_myplaces" android:layout_marginEnd="12dp" />
+                <EditText android:id="@+id/etNom" android:layout_width="0dp" android:layout_weight="1" android:layout_height="52dp" android:hint="Entrez votre nom" android:textColorHint="#9CA3AF" android:textColor="#111827" android:textSize="15sp" android:background="@null" android:singleLine="true" />
+            </LinearLayout>
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Email" android:textSize="14sp" android:textStyle="bold" android:textColor="#374151" android:layout_marginBottom="8dp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/input_background" android:gravity="center_vertical" android:paddingHorizontal="16dp" android:layout_marginBottom="16dp">
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@android:drawable/ic_dialog_email" android:layout_marginEnd="12dp" />
+                <EditText android:id="@+id/etEmail" android:layout_width="0dp" android:layout_weight="1" android:layout_height="52dp" android:hint="exemple@email.com" android:textColorHint="#9CA3AF" android:textColor="#111827" android:textSize="15sp" android:background="@null" android:inputType="textEmailAddress" android:singleLine="true" />
+            </LinearLayout>
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Numéro de téléphone" android:textSize="14sp" android:textStyle="bold" android:textColor="#374151" android:layout_marginBottom="8dp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/input_background" android:gravity="center_vertical" android:paddingHorizontal="16dp" android:layout_marginBottom="16dp">
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@android:drawable/ic_menu_call" android:layout_marginEnd="12dp" />
+                <EditText android:id="@+id/etTelephone" android:layout_width="0dp" android:layout_weight="1" android:layout_height="52dp" android:hint="+33 6 12 34 56 78" android:textColorHint="#9CA3AF" android:textColor="#111827" android:textSize="15sp" android:background="@null" android:inputType="phone" android:singleLine="true" />
+            </LinearLayout>
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Mot de passe" android:textSize="14sp" android:textStyle="bold" android:textColor="#374151" android:layout_marginBottom="8dp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/input_background" android:gravity="center_vertical" android:paddingHorizontal="16dp" android:layout_marginBottom="16dp">
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@android:drawable/ic_lock_idle_lock" android:layout_marginEnd="12dp" />
+                <EditText android:id="@+id/etPassword" android:layout_width="0dp" android:layout_weight="1" android:layout_height="52dp" android:hint="••••••••" android:textColorHint="#9CA3AF" android:textColor="#111827" android:textSize="15sp" android:background="@null" android:inputType="textPassword" android:singleLine="true" />
+            </LinearLayout>
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Confirmer le mot de passe" android:textSize="14sp" android:textStyle="bold" android:textColor="#374151" android:layout_marginBottom="8dp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/input_background" android:gravity="center_vertical" android:paddingHorizontal="16dp" android:layout_marginBottom="20dp">
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@android:drawable/ic_lock_idle_lock" android:layout_marginEnd="12dp" />
+                <EditText android:id="@+id/etConfirmPassword" android:layout_width="0dp" android:layout_weight="1" android:layout_height="52dp" android:hint="••••••••" android:textColorHint="#9CA3AF" android:textColor="#111827" android:textSize="15sp" android:background="@null" android:inputType="textPassword" android:singleLine="true" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/input_background"
+                android:padding="16dp"
+                android:layout_marginBottom="24dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:text="Je veux devenir chauffeur"
+                    android:textColor="#1F2937"
+                    android:textSize="14sp" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/switchRole"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:thumbTint="#1E88E5"
+                    android:trackTint="#BBDEFB" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnRegister"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:text="S'inscrire"
+                android:textAllCaps="false"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="@android:color/white"
+                android:backgroundTint="#1E88E5"
+                app:cornerRadius="28dp" />
+
+            <ProgressBar
+                android:id="@+id/progressBar"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginTop="16dp"
+                android:visibility="gone"
+                android:indeterminateTint="#1E88E5" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Vous avez déjà un compte ?"
+                    android:textColor="#6B7280"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvLogin"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text=" Se connecter"
+                    android:textColor="#1E88E5"
+                    android:textStyle="bold"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

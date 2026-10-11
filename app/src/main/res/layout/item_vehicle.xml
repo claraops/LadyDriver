@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="140dp"
+    android:layout_height="wrap_content"
+    android:layout_margin="8dp"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="2dp"
+    app:cardBackgroundColor="@android:color/white"
+    android:stateListAnimator="@null">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:gravity="center">
+
+        <ImageView
+            android:id="@+id/vehicleIcon"
+            android:layout_width="80dp"
+            android:layout_height="56dp"
+            android:src="@drawable/bmw"
+            android:scaleType="centerCrop"
+            android:contentDescription="vehicle" />
+
+        <TextView
+            android:id="@+id/vehicleName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Berline"
+            android:textStyle="bold"
+            android:textColor="#1F2937"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/vehiclePrice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="5,00 €"
+            android:textColor="#1E88E5"
+            android:textStyle="bold"
+            android:textSize="13sp"
+            android:layout_marginTop="4dp" />
+
+        <TextView
+            android:id="@+id/vehicleTime"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="5 min"
+            android:textSize="11sp"
+            android:textColor="#9CA3AF" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

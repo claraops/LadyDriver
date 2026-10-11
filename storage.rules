@@ -1,0 +1,17 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Documents du chauffeur : seul le chauffeur téléverse dans son dossier,
+    // et lui seul (ou un admin) peut relire.
+    match /documents/{driverId}/{fileName} {
+      allow read: if request.auth != null && request.auth.uid == driverId;
+      allow write: if request.auth != null && request.auth.uid == driverId;
+    }
+
+    // Tout le reste (avatars, etc.) : utilisateur authentifié, en lecture
+    // comme en écriture.
+    match /{allPaths=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}

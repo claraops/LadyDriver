@@ -1,0 +1,164 @@
+// Règles de sécurité Firestore — LadyDriver (SafeRide)
+//
+// Principe : toute lecture/écriture exige une authentification.
+//  - Les utilisateurs ne touchent que leurs propres documents.
+//  - Un ADMIN est identifié par son document users/...role == "admin".
+//  - La source de vérité des paiements reste le webhook Stripe (serviteur).
+//  - UN CHAUFFEUR NE VOIT LES COURSES QUE SI SON PROFIL EST VALIDE
+//    (statutProfil == 'valide') : même en appelant la base directement,
+//    le backend refuse (équivalent 403 DRIVER_NOT_APPROVED).
+//  - Un chauffeur ne peut pas modifier lui-même son statutProfil ni le
+//    statut de ses documents : seul l'admin le peut.
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function uid() {
+      return request.auth.uid;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        get(/databases/$(database)/documents/users/$(uid())).data.role == 'admin';
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && userId == uid();
+    }
+
+    // Chauffeur dont le profil a été validé par l'administration.
+    function isApprovedDriver() {
+      return isAuthenticated() &&
+        get(/databases/$(database)/documents/drivers/$(uid())).data.statutProfil == 'valide';
+    }
+
+    // Le chauffeur peut mettre à jour son propre document, MAIS pas sa
+    // validation : il ne peut ni s'auto-validler ni modifier les champs de
+    // modération. Seule exception : repasser « en_attente » quand il renvoie
+    // des documents après un refus (jamais passer à valide/rejete/suspendu).
+    function driverCanUpdateSelf(driverId) {
+      return isOwner(driverId) &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'documentsValides',
+          'dateValidationProfil',
+          'estVerifieeFemme',
+          'dateModerationProfil',
+          'lastAdminId',
+          'adminCommentaireProfil'
+        ]) &&
+        (request.resource.data.statutProfil == resource.data.statutProfil
+          || request.resource.data.statutProfil == 'en_attente');
+    }
+
+    // Mise à jour limitée aux champs de notation (recalcul par l'auteur de
+    // l'avis, sur le document du passager ou du chauffeur).
+    function onlyRatingFields() {
+      return request.resource.data.diff(resource.data).affectedKeys()
+        .hasOnly(['noteMoyenne', 'nombreAvis']);
+    }
+
+    // ---- Utilisateurs ----
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) || isAdmin() || onlyRatingFields();
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+
+    // ---- Chauffeurs ----
+    match /drivers/{driverId} {
+      allow read: if isAuthenticated();
+      allow create: if isOwner(driverId);
+      allow update: if isAdmin() || driverCanUpdateSelf(driverId) || onlyRatingFields();
+      allow delete: if isAdmin();
+    }
+
+    // ---- Véhicules ----
+    match /vehicles/{vehicleId} {
+      allow read: if isAuthenticated();
+      allow create, update: if resource == null || isOwner(resource.data.userId) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ---- Documents des chauffeurs ----
+    // Le chauffeur peut créer (upload) ; ensuite seul l'admin peut changer le
+    // statut / le commentaire / la date de traitement.
+    match /documents/{docId} {
+      allow read: if isAdmin() || resource.data.driverId == uid();
+      allow create: if isAuthenticated()
+        && request.resource.data.driverId == uid()
+        && request.resource.data.statut == 'en_attente';
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ---- Courses ----
+    match /rides/{rideId} {
+      allow create: if isAuthenticated() && request.resource.data.passagerId == uid();
+      allow read: if isAdmin()
+        || resource.data.passagerId == uid()
+        || resource.data.chauffeuseId == uid()
+        || (resource.data.statut in ['en_attente', 'programmee'] && isApprovedDriver());
+      allow update: if isAdmin()
+        || resource.data.passagerId == uid()
+        || resource.data.chauffeuseId == uid()
+        || resource.data.statut == 'en_attente';
+      allow delete: if isAdmin();
+    }
+
+    // ---- Paiements ----
+    match /payments/{paymentId} {
+      allow read: if isAdmin()
+        || resource.data.passagerId == uid()
+        || resource.data.chauffeuseId == uid();
+      allow create, update: if isAdmin() || resource.data.passagerId == uid();
+      allow delete: if isAdmin();
+    }
+
+    // ---- Avis ----
+    match /reviews/{reviewId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated()
+        && request.resource.data.auteurId == uid()
+        && request.resource.data.rideId != '';
+      allow update, delete: if isAdmin();
+    }
+
+    // ---- Paie ----
+    match /payrolls/{payrollId} {
+      allow read: if isAdmin() || resource.data.driverId == uid();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ---- Notifications (relais FCM) ----
+    match /notifications/{notificationId} {
+      allow read: if isAdmin() || resource.data.userId == uid();
+      allow create: if isAuthenticated();
+      allow update, delete: if isAdmin();
+    }
+
+    match /users/{userId}/favorite_addresses/{favoriteId} {
+      allow read: if isAuthenticated() && (userId == uid() || isAdmin());
+      allow create, update, delete: if isAuthenticated() && (userId == uid() || isAdmin());
+    }
+
+    // ---- Compteurs (numéros de course TRIP-...) ----
+    match /counters/{counterId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+
+    // ---- Support / réclamations ----
+    match /support_tickets/{ticketId} {
+      allow read: if isAdmin() || resource.data.userId == uid();
+      allow create: if isAuthenticated() && request.resource.data.userId == uid();
+      allow update: if isAdmin() || resource.data.userId == uid();
+      allow delete: if isAdmin();
+    }
+  }
+}

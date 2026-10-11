@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#F9FAFB">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:background="@drawable/gradient_blue_header"
+        android:paddingTop="48dp"
+        android:paddingBottom="40dp"
+        android:paddingHorizontal="24dp">
+
+        <LinearLayout
+            android:layout_width="80dp"
+            android:layout_height="80dp"
+            android:background="@drawable/white_circle"
+            android:gravity="center"
+            android:layout_marginBottom="16dp">
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:src="@android:drawable/ic_dialog_info" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Course terminée !"
+            android:textSize="26sp"
+            android:textStyle="bold"
+            android:textColor="@android:color/white" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Merci d'avoir voyagé avec SafeRide"
+            android:textSize="15sp"
+            android:textColor="#E0F2FE"
+            android:layout_marginTop="4dp" />
+
+        <TextView
+            android:id="@+id/driverName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textSize="14sp"
+            android:textColor="#E0F2FE"
+            android:layout_marginTop="4dp" />
+
+        <TextView
+            android:id="@+id/rideInfo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textSize="13sp"
+            android:textColor="#B3E5FC"
+            android:layout_marginTop="2dp" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="-24dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="32dp"
+            android:paddingBottom="20dp">
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="8dp"
+                app:cardBackgroundColor="@android:color/white">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="24dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Prix total"
+                        android:textSize="13sp"
+                        android:textColor="#6B7280"
+                        android:layout_gravity="center" />
+
+                    <TextView
+                        android:id="@+id/tvPrice"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="0,00 €"
+                        android:textSize="36sp"
+                        android:textStyle="bold"
+                        android:textColor="#1E88E5"
+                        android:layout_gravity="center"
+                        android:layout_marginTop="4dp" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="#F3F4F6"
+                        android:layout_marginVertical="20dp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Comment s'est passée votre course ?"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:textColor="#111827"
+                        android:layout_gravity="center"
+                        android:layout_marginBottom="16dp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <TextView android:id="@+id/star1" android:layout_width="48dp" android:layout_height="48dp" android:text="★" android:textSize="36sp" android:textColor="#D1D5DB" android:gravity="center" />
+                        <TextView android:id="@+id/star2" android:layout_width="48dp" android:layout_height="48dp" android:text="★" android:textSize="36sp" android:textColor="#D1D5DB" android:gravity="center" />
+                        <TextView android:id="@+id/star3" android:layout_width="48dp" android:layout_height="48dp" android:text="★" android:textSize="36sp" android:textColor="#D1D5DB" android:gravity="center" />
+                        <TextView android:id="@+id/star4" android:layout_width="48dp" android:layout_height="48dp" android:text="★" android:textSize="36sp" android:textColor="#D1D5DB" android:gravity="center" />
+                        <TextView android:id="@+id/star5" android:layout_width="48dp" android:layout_height="48dp" android:text="★" android:textSize="36sp" android:textColor="#D1D5DB" android:gravity="center" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/ratingLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_marginTop="8dp"
+                        android:textSize="14sp"
+                        android:textColor="#374151"
+                        android:text="" />
+
+                    <LinearLayout
+                        android:id="@+id/layoutTags"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone"
+                        android:layout_marginTop="24dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Qu'avez-vous apprécié ?"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:textColor="#111827"
+                            android:layout_marginBottom="12dp" />
+
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="8dp">
+                            <TextView android:id="@+id/tag1" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:padding="10dp" android:gravity="center" android:text="Conduite agréable" android:textSize="12sp" android:textColor="#374151" android:background="#F3F4F6" android:layout_marginEnd="4dp" />
+                            <TextView android:id="@+id/tag2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:padding="10dp" android:gravity="center" android:text="Ponctuelle" android:textSize="12sp" android:textColor="#374151" android:background="#F3F4F6" android:layout_marginStart="4dp" />
+                        </LinearLayout>
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="8dp">
+                            <TextView android:id="@+id/tag3" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:padding="10dp" android:gravity="center" android:text="Véhicule propre" android:textSize="12sp" android:textColor="#374151" android:background="#F3F4F6" android:layout_marginEnd="4dp" />
+                            <TextView android:id="@+id/tag4" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:padding="10dp" android:gravity="center" android:text="Très aimable" android:textSize="12sp" android:textColor="#374151" android:background="#F3F4F6" android:layout_marginStart="4dp" />
+                        </LinearLayout>
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                            <TextView android:id="@+id/tag5" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:padding="10dp" android:gravity="center" android:text="Trajet rapide" android:textSize="12sp" android:textColor="#374151" android:background="#F3F4F6" android:layout_marginEnd="4dp" />
+                            <TextView android:id="@+id/tag6" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:padding="10dp" android:gravity="center" android:text="Musique agréable" android:textSize="12sp" android:textColor="#374151" android:background="#F3F4F6" android:layout_marginStart="4dp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/layoutComment"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone"
+                        android:layout_marginTop="20dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Commentaire (optionnel)"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:textColor="#111827"
+                            android:layout_marginBottom="8dp" />
+
+                        <EditText
+                            android:id="@+id/etComment"
+                            android:layout_width="match_parent"
+                            android:layout_height="100dp"
+                            android:hint="Partagez votre expérience..."
+                            android:textColorHint="#9CA3AF"
+                            android:background="@drawable/input_background"
+                            android:padding="14dp"
+                            android:gravity="top"
+                            android:inputType="textMultiLine" />
+                    </LinearLayout>
+
+                    <Button
+                        android:id="@+id/btnSubmitRating"
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:layout_marginTop="24dp"
+                        android:text="Envoyer l'évaluation"
+                        android:textAllCaps="false"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:textColor="@android:color/white"
+                        android:backgroundTint="#1E88E5"
+                        app:cornerRadius="28dp" />
+
+                    <ProgressBar
+                        android:id="@+id/progressBar"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_marginTop="16dp"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <Button
+                android:id="@+id/btnSkip"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="12dp"
+                android:text="Passer"
+                android:textAllCaps="false"
+                android:textSize="14sp"
+                android:textColor="#6B7280"
+                android:backgroundTint="@android:color/white"
+                app:cornerRadius="28dp" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
