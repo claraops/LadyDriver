@@ -2,13 +2,14 @@
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/surface_muted">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:background="#F9FAFB">
+        android:background="@color/surface_muted">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -16,24 +17,25 @@
             android:orientation="vertical"
             android:background="@drawable/gradient_blue_header"
             android:paddingTop="48dp"
-            android:paddingBottom="20dp"
-            android:paddingHorizontal="20dp">
+            android:paddingBottom="@dimen/space_lg"
+            android:paddingHorizontal="@dimen/screen_margin">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginBottom="16dp">
+                android:layout_marginBottom="@dimen/space_md">
 
                 <TextView
                     android:layout_width="0dp"
                     android:layout_weight="1"
                     android:layout_height="wrap_content"
                     android:text="SafeRide"
-                    android:textSize="20sp"
+                    android:textSize="22sp"
                     android:textStyle="bold"
-                    android:textColor="@android:color/white" />
+                    android:textColor="@android:color/white"
+                    android:letterSpacing="0.02" />
 
                 <ImageView
                     android:id="@+id/ivProfileAvatar"
@@ -43,16 +45,18 @@
                     android:scaleType="centerCrop"
                     android:background="@drawable/white_circle"
                     android:padding="2dp"
-                    android:layout_marginEnd="12dp"
+                    android:layout_marginEnd="@dimen/space_sm"
                     android:contentDescription="Photo de profil" />
 
                 <ImageView
                     android:id="@+id/ivMenu"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:src="@android:drawable/ic_menu_myplaces"
                     android:background="@drawable/white_circle"
-                    android:padding="8dp" />
+                    android:padding="10dp"
+                    app:tint="@color/brand_primary"
+                    android:contentDescription="Menu" />
             </LinearLayout>
 
             <LinearLayout
@@ -61,14 +65,15 @@
                 android:layout_height="52dp"
                 android:background="@drawable/bg_search_rounded"
                 android:gravity="center_vertical"
-                android:paddingHorizontal="16dp">
+                android:paddingHorizontal="@dimen/space_md"
+                app:elevation="@dimen/elevation_xs">
 
                 <ImageView
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:src="@drawable/ic_search"
-                    app:tint="#9CA3AF"
-                    android:layout_marginEnd="12dp" />
+                    app:tint="@color/on_surface_muted"
+                    android:layout_marginEnd="@dimen/space_sm" />
 
                 <EditText
                     android:id="@+id/etDestination"
@@ -76,8 +81,8 @@
                     android:layout_weight="1"
                     android:layout_height="wrap_content"
                     android:hint="Où voulez-vous aller ?"
-                    android:textColorHint="#9CA3AF"
-                    android:textColor="#111827"
+                    android:textColorHint="@color/on_surface_muted"
+                    android:textColor="@color/on_surface"
                     android:textSize="15sp"
                     android:background="@null"
                     android:inputType="text"
@@ -96,8 +101,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingHorizontal="20dp"
-                android:paddingTop="24dp">
+                android:paddingHorizontal="@dimen/screen_margin"
+                android:paddingTop="@dimen/space_lg">
 
                 <TextView
                     android:id="@+id/tvOffline"
@@ -107,10 +112,10 @@
                     android:textSize="12sp"
                     android:textStyle="bold"
                     android:textColor="@android:color/white"
-                    android:background="#EF4444"
+                    android:background="@color/error"
                     android:gravity="center"
-                    android:padding="8dp"
-                    android:layout_marginBottom="12dp"
+                    android:padding="@dimen/space_xs"
+                    android:layout_marginBottom="@dimen/space_sm"
                     android:visibility="gone" />
 
                 <LinearLayout
@@ -120,16 +125,19 @@
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
                     android:background="@drawable/bg_row_rounded"
-                    android:padding="16dp"
+                    android:padding="@dimen/space_md"
                     android:clickable="true"
-                    android:focusable="true">
+                    android:focusable="true"
+                    app:elevation="@dimen/elevation_xs">
 
                     <ImageView
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
                         android:src="@drawable/ic_pickup"
-                        app:tint="#1E88E5"
-                        android:layout_marginEnd="14dp" />
+                        app:tint="@color/brand_primary"
+                        android:background="@drawable/bg_icon_light_blue"
+                        android:padding="8dp"
+                        android:layout_marginEnd="@dimen/space_sm" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -143,14 +151,13 @@
                             android:text="Utiliser ma position"
                             android:textSize="15sp"
                             android:textStyle="bold"
-                            android:textColor="#111827" />
+                            android:textColor="@color/on_surface" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Je me trouve ici"
-                            android:textSize="13sp"
-                            android:textColor="#6B7280"
+                            android:textAppearance="@style/TextAppearance.LadyDriver.Caption"
                             android:layout_marginTop="2dp" />
                     </LinearLayout>
                 </LinearLayout>
@@ -161,7 +168,7 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:layout_marginTop="24dp"
+                    android:layout_marginTop="@dimen/space_xl"
                     android:visibility="gone">
 
                     <TextView
@@ -170,9 +177,7 @@
                         android:layout_weight="1"
                         android:layout_height="wrap_content"
                         android:text="Mes adresses favorites"
-                        android:textSize="17sp"
-                        android:textStyle="bold"
-                        android:textColor="#111827" />
+                        android:textAppearance="@style/TextAppearance.LadyDriver.Section" />
 
                     <ImageView
                         android:id="@+id/ivFavoritesAdd"
@@ -180,6 +185,7 @@
                         android:layout_height="40dp"
                         android:src="@android:drawable/ic_input_add"
                         android:background="@drawable/bg_icon_light_blue"
+                        app:tint="@color/brand_primary"
                         android:contentDescription="Gérer les favoris" />
                 </LinearLayout>
 
@@ -195,11 +201,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Destinations récentes"
-                    android:textSize="17sp"
-                    android:textStyle="bold"
-                    android:textColor="#111827"
-                    android:layout_marginTop="24dp"
-                    android:layout_marginBottom="8dp"
+                    android:textAppearance="@style/TextAppearance.LadyDriver.Section"
+                    android:layout_marginTop="@dimen/space_xl"
+                    android:layout_marginBottom="@dimen/space_xs"
                     android:visibility="gone" />
 
                 <androidx.recyclerview.widget.RecyclerView
@@ -214,8 +218,8 @@
                 android:id="@+id/recyclerSuggestions"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:background="@android:color/white"
-                android:elevation="4dp"
+                android:background="@color/surface"
+                android:elevation="@dimen/elevation_sm"
                 android:clipToPadding="false"
                 android:visibility="gone" />
 
@@ -231,12 +235,13 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="end|bottom"
-                android:layout_marginEnd="16dp"
-                android:layout_marginBottom="260dp"
+                android:layout_marginEnd="@dimen/space_md"
+                android:layout_marginBottom="264dp"
                 android:src="@android:drawable/ic_menu_mylocation"
-                app:backgroundTint="@android:color/white"
-                app:tint="#1E88E5"
-                app:elevation="8dp"
+                app:backgroundTint="@color/surface"
+                app:tint="@color/brand_primary"
+                app:elevation="@dimen/elevation_md"
+                app:borderWidth="0dp"
                 android:visibility="gone" />
         </FrameLayout>
     </LinearLayout>
@@ -247,23 +252,25 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:background="@drawable/bottom_sheet_rounded"
+        app:elevation="@dimen/elevation_sm"
         app:behavior_hideable="true"
-        app:behavior_peekHeight="120dp"
+        app:behavior_peekHeight="132dp"
         app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
 
         <View
             android:layout_width="48dp"
             android:layout_height="4dp"
             android:layout_gravity="center"
-            android:layout_marginTop="12dp"
-            android:background="#D1D5DB" />
+            android:layout_marginTop="10dp"
+            android:background="@drawable/circle_green"
+            android:backgroundTint="@color/outline_strong" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="12dp">
+            android:paddingHorizontal="@dimen/space_lg"
+            android:paddingTop="@dimen/space_sm">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -278,7 +285,8 @@
                     android:layout_height="wrap_content"
                     android:text="Ma position"
                     android:textSize="14sp"
-                    android:textColor="#111827"
+                    android:textStyle="bold"
+                    android:textColor="@color/on_surface"
                     android:maxLines="1"
                     android:ellipsize="middle" />
 
@@ -289,16 +297,15 @@
                     android:text=""
                     android:textSize="14sp"
                     android:textStyle="bold"
-                    android:textColor="#1E88E5"
-                    android:layout_marginStart="8dp" />
+                    android:textColor="@color/brand_primary"
+                    android:layout_marginStart="@dimen/space_xs" />
             </LinearLayout>
 
             <TextView
                 android:id="@+id/tvDestinationSel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textSize="13sp"
-                android:textColor="#6B7280"
+                android:textAppearance="@style/TextAppearance.LadyDriver.Caption"
                 android:layout_marginTop="2dp"
                 android:maxLines="2"
                 android:ellipsize="end" />
@@ -307,40 +314,37 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:paddingHorizontal="20dp"
+            android:layout_marginTop="@dimen/space_md"
+            android:paddingHorizontal="@dimen/space_lg"
             android:text="Chauffeurs disponibles"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            android:textColor="#111827" />
+            android:textAppearance="@style/TextAppearance.LadyDriver.Section" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerDrivers"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="@dimen/space_xs"
             android:orientation="vertical"
             android:clipToPadding="false"
-            android:paddingBottom="4dp"
+            android:paddingBottom="@dimen/space_xxs"
             android:visibility="gone" />
 
         <TextView
             android:id="@+id/tvNoDrivers"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="20dp"
-            android:paddingVertical="12dp"
+            android:paddingHorizontal="@dimen/space_lg"
+            android:paddingVertical="@dimen/space_sm"
             android:text="Aucun chauffeur disponible pour le moment. Votre demande sera envoyée aux chauffeurs en ligne."
-            android:textSize="13sp"
-            android:textColor="#6B7280" />
+            android:textAppearance="@style/TextAppearance.LadyDriver.Caption" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:paddingHorizontal="16dp"
-            android:paddingTop="10dp"
-            android:paddingBottom="4dp"
+            android:paddingHorizontal="@dimen/space_md"
+            android:paddingTop="@dimen/space_sm"
+            android:paddingBottom="@dimen/space_xxs"
             android:gravity="center_vertical">
 
             <LinearLayout
@@ -349,10 +353,10 @@
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:background="#F3F4F6"
-                android:padding="12dp"
+                android:background="@drawable/input_background"
+                android:padding="@dimen/space_sm"
                 android:gravity="center"
-                android:layout_marginEnd="8dp"
+                android:layout_marginEnd="@dimen/space_xs"
                 android:clickable="true"
                 android:focusable="true">
 
@@ -360,7 +364,7 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:src="@android:drawable/ic_menu_my_calendar"
-                    app:tint="#1E88E5" />
+                    app:tint="@color/brand_primary" />
 
                 <TextView
                     android:id="@+id/tvScheduleTime"
@@ -369,8 +373,8 @@
                     android:text="Maintenant"
                     android:textSize="13sp"
                     android:textStyle="bold"
-                    android:textColor="#1E88E5"
-                    android:layout_marginTop="4dp" />
+                    android:textColor="@color/brand_primary"
+                    android:layout_marginTop="@dimen/space_xxs" />
             </LinearLayout>
 
             <LinearLayout
@@ -378,8 +382,8 @@
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:background="#F3F4F6"
-                android:padding="12dp"
+                android:background="@drawable/input_background"
+                android:padding="@dimen/space_sm"
                 android:gravity="center">
 
                 <TextView
@@ -387,7 +391,8 @@
                     android:layout_height="wrap_content"
                     android:text="Distance"
                     android:textSize="11sp"
-                    android:textColor="#6B7280" />
+                    android:textStyle="bold"
+                    android:textColor="@color/on_surface_secondary" />
 
                 <TextView
                     android:id="@+id/tvDistance"
@@ -396,33 +401,28 @@
                     android:text="--"
                     android:textSize="15sp"
                     android:textStyle="bold"
-                    android:textColor="#111827"
+                    android:textColor="@color/on_surface"
                     android:layout_marginTop="2dp" />
             </LinearLayout>
         </LinearLayout>
 
         <Button
             android:id="@+id/btnConfirmRide"
+            style="@style/Widget.LadyDriver.Button.Primary"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginBottom="16dp"
-            android:layout_marginTop="8dp"
-            android:text="Demander SafeRide"
-            android:textColor="@android:color/white"
-            android:textAllCaps="false"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:backgroundTint="#1E88E5"
-            app:cornerRadius="12dp" />
+            android:layout_height="@dimen/control_height_lg"
+            android:layout_marginHorizontal="@dimen/space_md"
+            android:layout_marginBottom="@dimen/space_md"
+            android:layout_marginTop="@dimen/space_xs"
+            android:text="Demander SafeRide" />
 
         <ProgressBar
             android:id="@+id/progressBar"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="@dimen/space_md"
             android:visibility="gone"
-            android:indeterminateTint="#1E88E5" />
+            android:indeterminateTint="@color/brand_primary" />
     </LinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

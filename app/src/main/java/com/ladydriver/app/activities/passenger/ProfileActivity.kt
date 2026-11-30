@@ -44,7 +44,7 @@ class ProfileActivity : AppCompatActivity() {
         }
 
         binding.layoutPayment.setOnClickListener {
-            Toast.makeText(this, "Paiement : Espèces (bientôt : Stripe)", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Paiement : Orange Money, MTN MoMo ou espèces", Toast.LENGTH_SHORT).show()
         }
 
         binding.layoutHistory.setOnClickListener {

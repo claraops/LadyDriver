@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F9FAFB">
+    android:background="@color/surface_muted">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -12,35 +12,36 @@
         android:orientation="vertical"
         android:background="@drawable/gradient_blue_header"
         android:paddingTop="48dp"
-        android:paddingBottom="24dp"
-        android:paddingHorizontal="20dp">
+        android:paddingBottom="@dimen/space_xl"
+        android:paddingHorizontal="@dimen/screen_margin">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="SafeRide Driver"
-            android:textSize="20sp"
+            android:textSize="22sp"
             android:textStyle="bold"
             android:textColor="@android:color/white"
-            android:layout_marginBottom="16dp" />
+            android:layout_marginBottom="@dimen/space_md" />
 
         <Button
             android:id="@+id/btnToggleStatus"
+            style="@style/Widget.LadyDriver.Button.Success"
             android:layout_width="match_parent"
             android:layout_height="60dp"
             android:text="EN LIGNE"
             android:textSize="18sp"
             android:textStyle="bold"
             android:textColor="@android:color/white"
-            android:backgroundTint="@color/green"
-            app:cornerRadius="30dp"
-            android:textAllCaps="false" />
+            app:icon="@android:drawable/ic_menu_compass"
+            app:iconGravity="textStart"
+            app:iconTint="@color/white" />
 
         <TextView
             android:id="@+id/tvRideCount"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="@dimen/space_sm"
             android:text="0 course(s) disponible(s)"
             android:textSize="14sp"
             android:textColor="#E0F2FE" />
@@ -54,57 +55,82 @@
         android:textSize="12sp"
         android:textStyle="bold"
         android:textColor="@android:color/white"
-        android:background="#EF4444"
+        android:background="@color/error"
         android:gravity="center"
-        android:padding="8dp"
+        android:padding="@dimen/space_xs"
         android:visibility="gone" />
+
+    <androidx.cardview.widget.CardView
+        android:id="@+id/mapCard"
+        android:layout_width="match_parent"
+        android:layout_height="220dp"
+        android:layout_marginHorizontal="@dimen/screen_margin"
+        android:layout_marginTop="@dimen/space_sm"
+        app:cardBackgroundColor="@android:color/white"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="4dp">
+
+        <FrameLayout
+            android:id="@+id/mapContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <TextView
+                android:id="@+id/tvMapPlaceholder"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="#CCFFFFFF"
+                android:gravity="center"
+                android:padding="@dimen/space_md"
+                android:text="Passez en ligne pour voir les courses à proximité"
+                android:textAlignment="center"
+                android:textColor="#475569"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </FrameLayout>
+    </androidx.cardview.widget.CardView>
 
     <TextView
         android:id="@+id/tvScheduledTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="20dp"
-        android:layout_marginTop="16dp"
+        android:layout_marginStart="@dimen/screen_margin"
+        android:layout_marginTop="@dimen/space_md"
         android:text="Missions planifiées"
-        android:textSize="17sp"
-        android:textStyle="bold"
-        android:textColor="#111827" />
+        android:textAppearance="@style/TextAppearance.LadyDriver.Section" />
 
     <TextView
         android:id="@+id/tvScheduledEmpty"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:padding="16dp"
+        android:padding="@dimen/space_md"
         android:text="Aucune mission à venir pour l'instant"
-        android:textSize="13sp"
-        android:textColor="#9CA3AF" />
+        android:textAppearance="@style/TextAppearance.LadyDriver.Caption" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerScheduledMissions"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="8dp"
+        android:layout_marginHorizontal="@dimen/space_xs"
         android:clipToPadding="false"
         android:visibility="gone" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="20dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginBottom="8dp"
+        android:layout_marginStart="@dimen/screen_margin"
+        android:layout_marginTop="@dimen/space_xs"
+        android:layout_marginBottom="@dimen/space_xs"
         android:text="Courses disponibles"
-        android:textSize="17sp"
-        android:textStyle="bold"
-        android:textColor="#111827" />
+        android:textAppearance="@style/TextAppearance.LadyDriver.Section" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerAvailableRides"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginHorizontal="8dp"
+        android:layout_marginHorizontal="@dimen/space_xs"
         android:clipToPadding="false" />
 
     <TextView
@@ -114,7 +140,6 @@
         android:layout_weight="1"
         android:gravity="center"
         android:text="Aucune course disponible"
-        android:textSize="16sp"
-        android:textColor="#9CA3AF"
+        android:textAppearance="@style/TextAppearance.LadyDriver.Body"
         android:visibility="gone" />
 </LinearLayout>

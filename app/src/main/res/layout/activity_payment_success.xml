@@ -86,7 +86,7 @@
                     android:id="@+id/tvAmount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="0,00 €"
+                    android:text="0 FCFA"
                     android:textStyle="bold"
                     android:textColor="#1F2937"
                     android:textSize="14sp" />
@@ -115,7 +115,7 @@
                     android:id="@+id/tvMethod"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Carte bancaire"
+                    android:text="Orange Money"
                     android:textStyle="bold"
                     android:textColor="#1F2937"
                     android:textSize="14sp" />

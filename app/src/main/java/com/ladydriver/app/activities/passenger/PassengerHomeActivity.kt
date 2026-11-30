@@ -51,7 +51,7 @@ class PassengerHomeActivity : AppCompatActivity() {
     private var markerDestination: Marker? = null
     private var searchJob: Job? = null
     private var selectedVehicle: VehicleType? = null
-    private val vehicleTypes = VehicleType.getDefaults()
+    private var vehicleTypes: List<VehicleType> = VehicleType.getDefaults()
 
     private val locationPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
@@ -70,6 +70,7 @@ class PassengerHomeActivity : AppCompatActivity() {
 
         setupMap()
         setupBottomSheet()
+        loadCatalog()
         setupClickListeners()
         setupDestinationAutocomplete()
         setupBottomNavigation()
@@ -113,6 +114,20 @@ class PassengerHomeActivity : AppCompatActivity() {
         binding.vehicleRecycler.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         binding.vehicleRecycler.adapter = VehicleAdapter(vehicleTypes) { vehicle ->
             selectedVehicle = vehicle
+        }
+    }
+
+    /** Types de véhicules et tarifs lus depuis le backend, avec repli local. */
+    private fun loadCatalog() {
+        lifecycleScope.launch {
+            val remote = com.ladydriver.app.data.CatalogClient.getVehicleTypes()
+            if (remote.isNotEmpty()) {
+                vehicleTypes = remote
+                selectedVehicle = remote.firstOrNull()
+                binding.vehicleRecycler.adapter = VehicleAdapter(vehicleTypes) { vehicle ->
+                    selectedVehicle = vehicle
+                }
+            }
         }
     }
 

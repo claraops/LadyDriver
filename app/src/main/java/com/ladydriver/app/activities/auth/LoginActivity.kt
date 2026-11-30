@@ -5,10 +5,14 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.auth.FirebaseAuthException
+import com.google.firebase.auth.FirebaseUser
 import com.ladydriver.app.activities.admin.AdminDashboardActivity
 import com.ladydriver.app.activities.driver.DriverMainActivity
 import com.ladydriver.app.activities.passenger.PassengerMainActivity
 import com.ladydriver.app.databinding.ActivityLoginBinding
+import com.ladydriver.app.models.User
 import com.ladydriver.app.repository.FirebaseRepository
 import com.ladydriver.app.utils.Constants
 import kotlinx.coroutines.launch
@@ -85,7 +89,7 @@ class LoginActivity : AppCompatActivity() {
                     val error = result.exceptionOrNull()
                     Toast.makeText(
                         this@LoginActivity,
-                        "Échec connexion: ${error?.message ?: "Erreur inconnue"}",
+                        friendlyAuthError(error),
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -93,30 +97,30 @@ class LoginActivity : AppCompatActivity() {
         }
     }
 
-    private suspend fun attemptLogin(
-        email: String,
-        password: String
-    ): Result<com.google.firebase.auth.FirebaseUser> {
-        // Admin auto-creation: if admin email fails login, try to create account
-        if (email == "admin@safefride.com") {
-            val adminResult = repository.loginUser(email, password)
-            if (adminResult.isSuccess) return adminResult
+    /**
+     * La connexion est unique : c'est le rôle stocké dans Firestore qui décide
+     * de l'espace à ouvrir. Le client ne doit jamais créer de compte admin
+     * automatiquement (cela masquait les vraies erreurs et permettait une
+     * élévation de privilèges). Le compte admin est créé côté console Firebase.
+     */
+    private suspend fun attemptLogin(email: String, password: String): Result<FirebaseUser> =
+        repository.loginUser(email, password)
 
-            val admin = com.ladydriver.app.models.User(
-                email = email,
-                nom = "Admin",
-                prenom = "SafeRide",
-                role = "admin",
-                telephone = "",
-                photoUrl = ""
-            )
-            return repository.registerUser(email, password, admin)
+    private fun friendlyAuthError(error: Throwable?): String = when {
+        error is FirebaseNetworkException ->
+            "Pas de connexion Internet. Vérifiez le réseau puis réessayez."
+        error is FirebaseAuthException -> when (error.errorCode) {
+            "ERROR_INVALID_EMAIL", "ERROR_WRONG_PASSWORD", "ERROR_USER_NOT_FOUND" ->
+                "Email ou mot de passe incorrect."
+            "ERROR_USER_DISABLED" -> "Ce compte est désactivé. Contactez l'administrateur."
+            "ERROR_TOO_MANY_REQUESTS" -> "Trop de tentatives. Réessayez dans quelques minutes."
+            "ERROR_EMAIL_ALREADY_IN_USE" -> "Cette adresse est déjà utilisée. Connectez-vous ou réinitialisez le mot de passe."
+            else -> "Échec connexion : ${error.message ?: "erreur inconnue"}"
         }
-
-        return repository.loginUser(email, password)
+        else -> "Échec connexion : ${error?.message ?: "erreur inconnue"}"
     }
 
-    private suspend fun handleLoginSuccess(firebaseUser: com.google.firebase.auth.FirebaseUser) {
+    private suspend fun handleLoginSuccess(firebaseUser: FirebaseUser) {
         val userResult = withTimeoutOrNull(20_000L) {
             repository.getUserData(firebaseUser.uid)
         }
@@ -133,7 +137,7 @@ class LoginActivity : AppCompatActivity() {
         }
 
         if (userResult.isSuccess) {
-            val user = userResult.getOrNull()!!
+            val user: User = userResult.getOrNull() ?: return
             val role = user.role
 
             val prefs = getSharedPreferences(Constants.PREF_NAME, MODE_PRIVATE)
@@ -150,9 +154,10 @@ class LoginActivity : AppCompatActivity() {
 
             Toast.makeText(this@LoginActivity, "Bienvenue ${user.prenom} !", Toast.LENGTH_SHORT).show()
 
-            val intent = when {
-                firebaseUser.email == "admin@safefride.com" || role == "admin" -> Intent(this@LoginActivity, AdminDashboardActivity::class.java)
-                role == "driver" -> Intent(this@LoginActivity, DriverMainActivity::class.java)
+            // Seul le rôle lu dans Firestore autorise l'accès à l'espace admin.
+            val intent = when (role) {
+                "admin" -> Intent(this@LoginActivity, AdminDashboardActivity::class.java)
+                "driver" -> Intent(this@LoginActivity, DriverMainActivity::class.java)
                 else -> Intent(this@LoginActivity, PassengerMainActivity::class.java)
             }
             startActivity(intent)
@@ -160,7 +165,7 @@ class LoginActivity : AppCompatActivity() {
         } else {
             binding.btnLogin.isEnabled = true
             binding.progressBar.visibility = android.view.View.GONE
-            Toast.makeText(this@LoginActivity, "Erreur chargement profil: ${userResult.exceptionOrNull()?.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(this@LoginActivity, "Erreur chargement profil : ${userResult.exceptionOrNull()?.message}", Toast.LENGTH_LONG).show()
         }
     }
 }

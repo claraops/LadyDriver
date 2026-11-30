@@ -72,22 +72,42 @@ class AdminDriverDocumentsFragment : Fragment() {
             val pendingCount = docs.count { it.statut == Constants.DOC_STATUS_PENDING }
             val validatedCount = docs.count { it.statut == Constants.DOC_STATUS_VALIDATED }
             val rejectedCount = docs.count { it.statut == Constants.DOC_STATUS_REJECTED }
+            val profileStatus = repository.getDriverData(driverId).getOrNull()?.statutProfil.orEmpty()
 
-            binding.tvGlobalStatus.text = "$validatedCount/${docs.size} valides | $pendingCount en attente | $rejectedCount rejetes"
+            binding.tvGlobalStatus.text =
+                "$validatedCount/${docs.size} valides | $pendingCount en attente | $rejectedCount rejetes"
             binding.tvGlobalStatus.setTextColor(
                 if (allValid) Color.parseColor("#10B981")
                 else if (rejectedCount > 0) Color.parseColor("#EF4444")
                 else Color.parseColor("#F59E0B")
             )
+            binding.tvProfileRule.text = "Profil chauffeur : ${profileStatusLabel(profileStatus)}. " +
+                "Validation automatique dès que tous les documents envoyés sont valides."
         }
     }
 
     private fun adminId(): String = repository.getCurrentUser()?.uid ?: ""
 
+    private fun profileStatusLabel(status: String): String = when (status) {
+        Constants.DRIVER_PROFILE_VALIDATED -> "Validé"
+        Constants.DRIVER_PROFILE_PENDING -> "En vérification"
+        Constants.DRIVER_PROFILE_REJECTED -> "Rejeté"
+        Constants.DRIVER_PROFILE_SUSPENDED -> "Suspendu"
+        Constants.DRIVER_PROFILE_DOCS_REQUESTED -> "Documents complémentaires demandés"
+        else -> if (status.isBlank()) "Inconnu" else status
+    }
+
     private fun approveDoc(doc: DriverDocument) {
         lifecycleScope.launch {
-            repository.updateDocumentStatus(doc.id, Constants.DOC_STATUS_VALIDATED, "", adminId())
-            repository.validateDriverProfile(driverId, adminId())
+            val result = repository.reviewDriverDocument(
+                doc.id, Constants.DOC_STATUS_VALIDATED, "", adminId()
+            )
+            Toast.makeText(
+                requireContext(),
+                if (result.isSuccess) "Document validé — profil recalculé automatiquement"
+                else "Échec de la validation : ${result.exceptionOrNull()?.message}",
+                Toast.LENGTH_SHORT
+            ).show()
             loadDocuments()
         }
     }
@@ -99,8 +119,9 @@ class AdminDriverDocumentsFragment : Fragment() {
             .setView(input)
             .setPositiveButton("Rejeter") { _, _ ->
                 lifecycleScope.launch {
-                    repository.updateDocumentStatus(doc.id, Constants.DOC_STATUS_REJECTED, input.text.toString(), adminId())
-                    repository.validateDriverProfile(driverId, adminId())
+                    repository.reviewDriverDocument(
+                        doc.id, Constants.DOC_STATUS_REJECTED, input.text.toString(), adminId()
+                    )
                     loadDocuments()
                 }
             }
@@ -115,8 +136,12 @@ class AdminDriverDocumentsFragment : Fragment() {
             .setView(input)
             .setPositiveButton("Demander") { _, _ ->
                 lifecycleScope.launch {
-                    repository.requestAdditionalDocument(doc.id, input.text.toString(), adminId())
-                    repository.validateDriverProfile(driverId, adminId())
+                    repository.reviewDriverDocument(
+                        doc.id,
+                        Constants.DOC_STATUS_ADDITIONAL_REQUESTED,
+                        input.text.toString(),
+                        adminId()
+                    )
                     loadDocuments()
                 }
             }
@@ -127,13 +152,22 @@ class AdminDriverDocumentsFragment : Fragment() {
     private fun validateAll() {
         lifecycleScope.launch {
             val docs = repository.getAllDriverDocuments(driverId)
-            for (doc in docs) {
-                if (doc.statut == Constants.DOC_STATUS_PENDING) {
-                    repository.updateDocumentStatus(doc.id, Constants.DOC_STATUS_VALIDATED, "", adminId())
-                }
+            val pending = docs.filter { it.statut == Constants.DOC_STATUS_PENDING }
+            if (pending.isEmpty()) {
+                Toast.makeText(requireContext(), "Aucun document en attente", Toast.LENGTH_SHORT).show()
+                return@launch
             }
-            repository.validateDriverProfile(driverId, adminId())
-            Toast.makeText(requireContext(), "Tous les documents valides", Toast.LENGTH_SHORT).show()
+            var ok = 0
+            pending.forEach { doc ->
+                if (repository.reviewDriverDocument(
+                        doc.id, Constants.DOC_STATUS_VALIDATED, "", adminId()
+                    ).isSuccess) ok++
+            }
+            Toast.makeText(
+                requireContext(),
+                "$ok/${pending.size} document(s) validé(s). Le profil est recalculé après chaque validation.",
+                Toast.LENGTH_SHORT
+            ).show()
             loadDocuments()
         }
     }

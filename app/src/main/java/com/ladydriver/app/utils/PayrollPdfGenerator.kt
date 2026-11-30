@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
 import com.ladydriver.app.models.Payroll
 import com.ladydriver.app.models.User
+import com.ladydriver.app.utils.Constants
 import java.io.File
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
@@ -97,22 +98,22 @@ object PayrollPdfGenerator {
             y += 18f
 
             canvas.drawText("Revenus bruts :", margin, y, textPaint)
-            canvas.drawText(String.format("%.2f EUR", payroll.revenusBruts), 595f - margin - 100f, y, textPaint)
+            canvas.drawText(Constants.formatAmount(payroll.revenusBruts), 595f - margin - 100f, y, textPaint)
             y += 18f
 
             canvas.drawText("Primes :", margin, y, textPaint)
-            canvas.drawText(String.format("+ %.2f EUR", payroll.primes), 595f - margin - 100f, y, textPaint)
+            canvas.drawText("+ ${Constants.formatAmount(payroll.primes)}", 595f - margin - 100f, y, textPaint)
             y += 18f
 
             canvas.drawText("Retenues :", margin, y, textPaint)
-            canvas.drawText(String.format("- %.2f EUR", payroll.retenues), 595f - margin - 100f, y, textPaint)
+            canvas.drawText("- ${Constants.formatAmount(payroll.retenues)}", 595f - margin - 100f, y, textPaint)
             y += 25f
 
             canvas.drawLine(margin, y, 595f - margin, y, linePaint)
             y += 20f
 
             canvas.drawText("MONTANT NET :", margin, y, headerPaint)
-            canvas.drawText(String.format("%.2f EUR", payroll.montantNet), 595f - margin - 100f, y, totalPaint)
+            canvas.drawText(Constants.formatAmount(payroll.montantNet), 595f - margin - 100f, y, totalPaint)
             y += 40f
 
             canvas.drawLine(margin, y, 595f - margin, y, linePaint)

@@ -3,16 +3,19 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="4dp"
-    app:cardCornerRadius="6dp"
-    app:cardElevation="1dp"
-    app:cardBackgroundColor="@android:color/white">
+    android:layout_marginHorizontal="@dimen/space_xs"
+    android:layout_marginVertical="@dimen/space_xxs"
+    app:cardCornerRadius="@dimen/radius_md"
+    app:cardElevation="@dimen/elevation_none"
+    app:cardBackgroundColor="@color/surface"
+    app:strokeColor="@color/outline"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="10dp">
+        android:padding="@dimen/space_md">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -26,22 +29,33 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:textSize="16sp"
-                android:textColor="#F59E0B" />
+                android:textStyle="bold"
+                android:textColor="@color/warning" />
 
             <TextView
                 android:id="@+id/tvDate"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textSize="11sp"
-                android:textColor="#999999" />
+                android:textColor="@color/on_surface_muted" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvTags"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:textColor="@color/brand_primary"
+            android:layout_marginTop="@dimen/space_xxs"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/tvComment"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="13sp"
-            android:textColor="#444444"
-            android:layout_marginTop="4dp" />
+            android:textSize="14sp"
+            android:textColor="@color/on_surface"
+            android:layout_marginTop="2dp" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

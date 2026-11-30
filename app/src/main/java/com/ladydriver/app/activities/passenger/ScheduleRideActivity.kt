@@ -246,7 +246,7 @@ class ScheduleRideActivity : AppCompatActivity() {
         binding.cardSummary.visibility = View.VISIBLE
         binding.tvDistanceValue.text = String.format("%.1f km", routeDistance)
         binding.tvDurationValue.text = "~$routeDuration min"
-        binding.tvPriceValue.text = String.format("%.2f €", routePrice.coerceAtLeast(0.0))
+        binding.tvPriceValue.text = Constants.formatAmount(routePrice.coerceAtLeast(0.0))
     }
 
     private fun setupDatePicker() {

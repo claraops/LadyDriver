@@ -11,7 +11,7 @@ class SafeRideApp : Application() {
         super.onCreate()
         try {
             FirebaseApp.initializeApp(this)
-            FirebaseFirestore.getInstance("default").firestoreSettings =
+            FirebaseFirestore.getInstance().firestoreSettings =
                 FirebaseFirestoreSettings.Builder()
                     .setPersistenceEnabled(true)
                     .build()

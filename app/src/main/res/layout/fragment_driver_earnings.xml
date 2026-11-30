@@ -22,7 +22,7 @@
 
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="SOLDE DISPONIBLE" android:textSize="12sp" android:textColor="#B0BEC5" android:letterSpacing="0.08" />
 
-            <TextView android:id="@+id/tvBalance" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0,00 €" android:textSize="42sp" android:textStyle="bold" android:textColor="@android:color/white" android:layout_marginTop="8dp" />
+            <TextView android:id="@+id/tvBalance" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0 FCFA" android:textSize="42sp" android:textStyle="bold" android:textColor="@android:color/white" android:layout_marginTop="8dp" />
 
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Disponible pour retrait" android:textSize="13sp" android:textColor="#B0BEC5" android:layout_marginTop="4dp" />
         </LinearLayout>
@@ -44,7 +44,7 @@
 
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:padding="16dp">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Total gagné" android:textSize="12sp" android:textColor="#6B7280" />
-                    <TextView android:id="@+id/tvTotalEarned" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0,00 €" android:textSize="22sp" android:textStyle="bold" android:textColor="#1E88E5" android:layout_marginTop="6dp" />
+                    <TextView android:id="@+id/tvTotalEarned" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0 FCFA" android:textSize="22sp" android:textStyle="bold" android:textColor="#1E88E5" android:layout_marginTop="6dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -84,6 +84,7 @@
                 <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#F3F4F6" android:layout_marginVertical="8dp" />
 
                 <Button
+                    android:id="@+id/btnWithdraw"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
                     android:layout_marginTop="16dp"

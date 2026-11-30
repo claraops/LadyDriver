@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ====== Tokens sémantiques — NUIT ====== -->
+    <color name="surface">#111827</color>
+    <color name="surface_muted">#0B1220</color>
+    <color name="surface_alt">#1E293B</color>
+    <color name="on_surface">#E2E8F0</color>
+    <color name="on_surface_secondary">#94A3B8</color>
+    <color name="on_surface_muted">#64748B</color>
+    <color name="outline">#334155</color>
+    <color name="outline_strong">#475569</color>
+
+    <color name="blue_bg">#123A66</color>
+    <color name="blue_light">#1E4E8C</color>
+    <color name="info_bg">#123A66</color>
+
+    <color name="success_bg">#0F3D2E</color>
+    <color name="warning_bg">#3A2E0F</color>
+    <color name="error_bg">#4A1D24</color>
+
+    <color name="text_primary">#E2E8F0</color>
+    <color name="text_secondary">#94A3B8</color>
+
+    <!-- Compatibilité -->
+    <color name="gray_100">#1E293B</color>
+    <color name="gray_300">#334155</color>
+    <color name="gray_500">#64748B</color>
+    <color name="gray_900">#F1F5F9</color>
+    <color name="black">#F1F5F9</color>
+</resources>

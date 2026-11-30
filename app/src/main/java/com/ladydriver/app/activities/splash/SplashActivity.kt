@@ -45,8 +45,9 @@ class SplashActivity : AppCompatActivity() {
             val prefs = getSharedPreferences(Constants.PREF_NAME, MODE_PRIVATE)
             val isLoggedIn = prefs.getBoolean(Constants.PREF_IS_LOGGED_IN, false)
             val role = prefs.getString(Constants.PREF_USER_ROLE, "")
+            val sessionValide = repository.getCurrentUser() != null
 
-            if (isLoggedIn && !role.isNullOrEmpty()) {
+            if (isLoggedIn && !role.isNullOrEmpty() && sessionValide) {
                 lifecycleScope.launch { repository.registerFcmToken() }
                 val intent = when (role) {
                     "admin" -> Intent(this, AdminDashboardActivity::class.java)
@@ -55,6 +56,8 @@ class SplashActivity : AppCompatActivity() {
                 }
                 startActivity(intent)
             } else {
+                // Session locale périmée : on repart de l'écran d'accueil.
+                if (isLoggedIn) prefs.edit().clear().apply()
                 startActivity(Intent(this, WelcomeActivity::class.java))
             }
             finish()

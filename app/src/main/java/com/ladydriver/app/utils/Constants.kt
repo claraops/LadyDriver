@@ -3,7 +3,14 @@ package com.ladydriver.app.utils
 object Constants {
     const val TAG = "SafeRide"
 
-    const val MAPS_API_KEY = "AIzaSyCDu3UsiegDKI9KrBjfCp6O4AAprHLnYFg"
+    // Clé A : carte (Maps SDK for Android), restreinte à l'app Android
+    // com.kbs.saferide + empreintes SHA-1 debug/release.
+    const val MAPS_API_KEY = "AIzaSyAiayhLaOp3DXvh-gjnJSTRrnhBtozg9dM"
+
+    // Clé B : appels HTTP (géocodage, itinéraires). Les restrictions
+    // "Android + SHA-1" ne s'appliquent PAS aux web services : cette clé est
+    // donc restreinte uniquement par API (Geocoding + Routes).
+    const val MAPS_WEB_API_KEY = "AIzaSyCBgkmdUBo_jeDJJdirDjwbh5eiLpuSI2E"
 
     const val USERS_COLLECTION = "users"
     const val DRIVERS_COLLECTION = "drivers"
@@ -28,6 +35,23 @@ object Constants {
     const val RIDE_STATUS_COMPLETED = "terminee"
     const val RIDE_STATUS_CANCELLED = "annulee"
 
+    /** Statuts pour lesquels la carte live doit rester accessible. */
+    val ACTIVE_RIDE_STATUSES = setOf(
+        RIDE_STATUS_WAITING,
+        RIDE_STATUS_SCHEDULED,
+        RIDE_STATUS_ACCEPTED,
+        RIDE_STATUS_DRIVER_ARRIVING,
+        RIDE_STATUS_ARRIVED,
+        RIDE_STATUS_STARTED
+    )
+
+    fun isActiveRide(status: String): Boolean = status in ACTIVE_RIDE_STATUSES
+
+    // Attente au point de prise en charge : 3 minutes offertes, puis facturation
+    // par minute entamée au tarif validé par l'administration.
+    const val WAITING_GRACE_MINUTES = 3
+    const val WAITING_FEE_PER_MINUTE = 100.0
+
     // Planification de trajet : fenêtre avant laquelle une mission
     // planifiée devient visible/disponible pour les chauffeurs.
     const val SCHEDULE_LOOKAHEAD_MS = 2L * 60 * 60 * 1000
@@ -37,19 +61,57 @@ object Constants {
     const val DRIVER_STATUS_DRIVING = "en_course"
     const val DRIVER_STATUS_OFFLINE = "hors_ligne"
 
+    const val USER_STATUS_ACTIVE = "actif"
+    const val USER_STATUS_BLOCKED = "bloque"
+
     const val PAYMENT_METHOD_CARD = "carte"
     const val PAYMENT_METHOD_CASH = "especes"
     const val PAYMENT_METHOD_WALLET = "portefeuille"
+    const val PAYMENT_METHOD_ORANGE = "orange"
+    const val PAYMENT_METHOD_MTN = "mtn"
 
     const val PAYMENT_STATUS_PENDING = "en_attente"
+    const val PAYMENT_STATUS_PROCESSING = "en_cours"
+    const val PAYMENT_STATUS_AUTHORIZED = "autorise"
     const val PAYMENT_STATUS_SUCCESS = "reussi"
     const val PAYMENT_STATUS_FAILED = "echec"
+    const val PAYMENT_STATUS_EXPIRED = "expire"
+    const val PAYMENT_STATUS_REFUNDED = "rembourse"
+    const val PAYMENT_STATUS_RELEASED = "libere"
 
-    // Stripe (mode test). Vides par defaut -> paiement "carte" simule (mode demo).
-    // STRIPE_PUBLISHABLE_KEY : cle publishable Stripe (pk_test_...)
-    // STRIPE_BACKEND_URL : URL Cloud Function qui cree le PaymentIntent (https://.../createPaymentIntent)
-    const val STRIPE_PUBLISHABLE_KEY = ""
-    const val STRIPE_BACKEND_URL = ""
+    // ===== Reversement chauffeur (payout) =====
+    const val PAYOUT_STATUS_PENDING = "en_attente"
+    const val PAYOUT_STATUS_PROCESSING = "en_cours"
+    const val PAYOUT_STATUS_SUCCESS = "reussi"
+    const val PAYOUT_STATUS_FAILED = "echoue"
+
+    // Montant minimum d'un retrait (FCFA).
+    const val MIN_PAYOUT_XAF = 1000.0
+
+    // ===== Devise =====
+    const val CURRENCY = "XAF"
+    const val CURRENCY_LABEL = "FCFA"
+
+    /** Formate un montant en FCFA : 2500.0 -> "2 500 FCFA". */
+    fun formatAmount(amount: Double): String =
+        String.format(java.util.Locale.FRANCE, "%,.0f %s", amount.coerceAtLeast(0.0), CURRENCY_LABEL)
+
+    // ===== Paiement Mobile Money (Orange Money / MTN MoMo) =====
+    // L'app n'appelle JAMAIS les operateurs directement : elle passe par les
+    // Cloud Functions, qui seules detiennent les secrets (Secret Manager).
+    // Region par defaut des Functions : us-central1.
+    const val MOBILE_MONEY_BACKEND_URL =
+        "https://us-central1-uberkms-b05fa.cloudfunctions.net"
+
+    // Endpoints (Cloud Functions)
+    const val ENDPOINT_CREATE_PAYMENT = "createMobileMoneyPayment"
+    const val ENDPOINT_CHECK_PAYMENT = "checkPaymentStatus"
+    const val ENDPOINT_CONFIRM_CASH = "confirmCashPayment"
+    const val ENDPOINT_AUTHORIZE_PAYMENT = "authorizeRidePayment"
+    const val ENDPOINT_CAPTURE_PAYMENT = "captureRidePayment"
+    const val ENDPOINT_RELEASE_PAYMENT = "releaseRidePayment"
+    const val ENDPOINT_REQUEST_PAYOUT = "requestDriverPayout"
+    const val ENDPOINT_CHECK_PAYOUT = "checkPayoutStatus"
 
     // Types de documents
     const val DOC_TYPE_PIECE_IDENTITE = "piece_identite"
@@ -128,9 +190,12 @@ object Constants {
         SUPPORT_CATEGORY_OTHER to "Autre"
     )
 
-    // Prix en Euros
-    const val BASE_PRICE_EUR = 2.0
-    const val PRICE_PER_KM_EUR = 1.2
-    const val PRICE_PER_MINUTE_EUR = 0.25
-    const val PLATFORM_COMMISSION = 0.20
+    // Tarifs en FCFA (XAF). Montants entiers.
+    const val BASE_PRICE_XAF = 500.0          // prise en charge
+    const val PRICE_PER_KM_XAF = 250.0        // par kilometre
+    const val PRICE_PER_MINUTE_XAF = 50.0     // par minute
+    const val PLATFORM_COMMISSION = 0.20      // 20 % pour la plateforme
+
+    // Tarif minimum facture pour une course (FCFA).
+    const val MIN_RIDE_PRICE_XAF = 500.0
 }

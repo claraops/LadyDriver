@@ -4,7 +4,9 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.Timestamp
+import com.google.firebase.auth.FirebaseAuthException
 import com.ladydriver.app.databinding.ActivityRegisterBinding
 import com.ladydriver.app.models.Driver
 import com.ladydriver.app.models.User
@@ -82,11 +84,9 @@ class RegisterActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val result = repository.registerUser(email, password, user)
 
-            binding.btnRegister.isEnabled = true
-            binding.progressBar.visibility = android.view.View.GONE
-
             if (result.isSuccess) {
                 val firebaseUser = result.getOrNull()
+                var profileError: Throwable? = null
 
                 if (isDriver && firebaseUser != null) {
                     val driver = Driver(
@@ -95,23 +95,51 @@ class RegisterActivity : AppCompatActivity() {
                         numeroLicence = "",
                         documentsValides = false
                     )
-                    repository.registerDriver(driver)
+                    val driverResult = repository.registerDriver(driver)
+                    if (driverResult.isFailure) {
+                        profileError = driverResult.exceptionOrNull()
+                        // On ne garde pas un compte chauffeur sans son profil Firestore.
+                        repository.deleteCurrentAccount()
+                    }
                 }
 
-                Toast.makeText(
-                    this@RegisterActivity,
-                    "Inscription réussie ! Vous pouvez maintenant vous connecter.",
-                    Toast.LENGTH_LONG
-                ).show()
-                finish()
+                if (profileError == null) {
+                    Toast.makeText(
+                        this@RegisterActivity,
+                        "Inscription réussie ! Vous pouvez maintenant vous connecter.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    finish()
+                } else {
+                    Toast.makeText(
+                        this@RegisterActivity,
+                        "Profil chauffeur non enregistré : ${profileError.message}. Compte supprimé, réessayez.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
             } else {
-                val error = result.exceptionOrNull()
                 Toast.makeText(
                     this@RegisterActivity,
-                    "Erreur inscription: ${error?.message ?: "Erreur inconnue"}",
+                    friendlyRegistrationError(result.exceptionOrNull()),
                     Toast.LENGTH_LONG
                 ).show()
             }
+
+            binding.btnRegister.isEnabled = true
+            binding.progressBar.visibility = android.view.View.GONE
         }
+    }
+
+    private fun friendlyRegistrationError(error: Throwable?): String = when {
+        error is FirebaseNetworkException ->
+            "Pas de connexion Internet. Vérifiez le réseau puis réessayez."
+        error is FirebaseAuthException -> when (error.errorCode) {
+            "ERROR_EMAIL_ALREADY_IN_USE" ->
+                "Cette adresse est déjà inscrite. Connectez-vous ou réinitialisez le mot de passe."
+            "ERROR_WEAK_PASSWORD" -> "Mot de passe trop faible (minimum 6 caractères)."
+            "ERROR_INVALID_EMAIL" -> "Email invalide."
+            else -> "Erreur inscription : ${error.message ?: "erreur inconnue"}"
+        }
+        else -> "Erreur inscription : ${error?.message ?: "erreur inconnue"}"
     }
 }

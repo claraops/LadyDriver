@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
@@ -69,11 +71,15 @@
         <activity android:name=".activities.admin.AdminDriverDetailActivity" android:exported="false" />
         <activity android:name=".activities.admin.AdminScheduledRidesActivity" android:exported="false" />
 
-        <activity android:name=".activities.tracking.TrackingActivity" android:exported="false" />
+        <activity
+            android:name=".activities.tracking.TrackingActivity"
+            android:exported="false"
+            android:launchMode="singleTop" />
         <activity android:name=".activities.rating.RatingActivity" android:exported="false" />
 
         <activity android:name=".activities.support.SupportActivity" android:exported="false" />
         <activity android:name=".activities.support.AdminSupportActivity" android:exported="false" />
+        <activity android:name=".activities.support.SupportChatActivity" android:exported="false" />
         <activity android:name=".activities.admin.AdminSearchActivity" android:exported="false" />
 
         <activity android:name=".MainActivity" android:exported="false" />
@@ -81,7 +87,8 @@
         <service
             android:name=".services.LocationService"
             android:enabled="true"
-            android:exported="false" />
+            android:exported="false"
+            android:foregroundServiceType="location" />
 
         <service
             android:name=".services.PushNotificationsService"

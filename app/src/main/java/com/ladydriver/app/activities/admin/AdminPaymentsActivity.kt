@@ -13,6 +13,7 @@ import com.ladydriver.app.R
 import com.ladydriver.app.databinding.ActivityAdminPaymentsBinding
 import com.ladydriver.app.models.Payment
 import com.ladydriver.app.repository.FirebaseRepository
+import com.ladydriver.app.utils.Constants
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -48,8 +49,8 @@ class AdminPaymentsActivity : AppCompatActivity() {
 
             val totalPlatform = payments.sumOf { it.commissionPlateforme }
             val totalPaid = payments.sumOf { it.montant }
-            binding.tvTotalPlatform.text = String.format("%.2f €", totalPlatform)
-            binding.tvTotalPaid.text = String.format("%.2f €", totalPaid)
+            binding.tvTotalPlatform.text = Constants.formatAmount(totalPlatform)
+            binding.tvTotalPaid.text = Constants.formatAmount(totalPaid)
             binding.tvPaymentCount.text = "${payments.size}"
 
             if (payments.isEmpty()) {
@@ -93,21 +94,28 @@ class AdminPaymentsActivity : AppCompatActivity() {
             fun bind(payment: Payment) {
                 tvMethodName.text = when (payment.methode) {
                     "especes" -> "Espèces"
+                    "orange" -> "Orange Money"
+                    "mtn" -> "MTN MoMo"
                     "carte" -> "Carte bancaire"
                     "portefeuille" -> "Portefeuille"
                     else -> payment.methode
                 }
                 tvDate.text = dateFormat.format(Date(payment.dateCreation.toDate().time))
                 tvRideId.text = "Course: ${payment.rideId.take(8)}..."
-                tvAmount.text = String.format("%.2f €", payment.montant.coerceAtLeast(0.0))
+                tvAmount.text = Constants.formatAmount(payment.montant.coerceAtLeast(0.0))
                 tvStatus.text = when (payment.statut) {
-                    "reussi" -> "Payé"
-                    "en_attente" -> "En attente"
+                    "reussi" -> "Capturé"
+                    "autorise" -> "Pré-autorisé"
+                    "en_attente" -> "Espèces à régler"
+                    "en_cours" -> "En cours"
+                    "libere" -> "Libéré"
                     "echec" -> "Échec"
                     else -> payment.statut
                 }
                 tvStatus.setTextColor(when (payment.statut) {
                     "reussi" -> android.graphics.Color.parseColor("#10B981")
+                    "autorise", "en_cours" -> android.graphics.Color.parseColor("#2563EB")
+                    "libere" -> android.graphics.Color.parseColor("#64748B")
                     "en_attente" -> android.graphics.Color.parseColor("#F59E0B")
                     "echec" -> android.graphics.Color.parseColor("#EF4444")
                     else -> android.graphics.Color.GRAY

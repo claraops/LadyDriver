@@ -1,7 +1,6 @@
 package com.ladydriver.app.models
 
 import com.google.firebase.Timestamp
-import com.google.firebase.firestore.GeoPoint
 import java.io.Serializable
 
 data class Payment(
@@ -16,5 +15,22 @@ data class Payment(
     var methode: String = "carte",
     var transactionId: String = "",
     var dateCreation: Timestamp = Timestamp.now(),
-    var datePaiement: Timestamp? = null
+    var datePaiement: Timestamp? = null,
+    // --- Mobile Money (Orange Money / MTN MoMo) ---
+    var provider: String = "",
+    var phoneNumber: String = "",
+    var providerReference: String = "",
+    var idempotencyKey: String = "",
+    var currency: String = "XAF",
+    var confirmedAt: Timestamp? = null,
+    var dateExpiration: Timestamp? = null,
+    // --- Pre-autorisation / capture / liberation ---
+    var captureStatut: String = "",
+    var authorizationReference: String = "",
+    var captureReference: String = "",
+    var dateAutorisation: Timestamp? = null,
+    var dateCapture: Timestamp? = null,
+    var releasedAt: Timestamp? = null,
+    var moyenPaiement: String = "",
+    var messageErreur: String = ""
 ) : Serializable

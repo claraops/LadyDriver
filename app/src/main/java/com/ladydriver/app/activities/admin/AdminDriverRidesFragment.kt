@@ -75,7 +75,7 @@ class AdminDriverRidesFragment : Fragment() {
                 tvStatus.setTextColor(getRideStatusColor(ride.statut))
                 tvFrom.text = com.ladydriver.app.utils.ReverseGeocodingUtils.formatDisplayAddress(ride.depart.adresse, ride.depart.lat, ride.depart.lng)
                 tvTo.text = com.ladydriver.app.utils.ReverseGeocodingUtils.formatDisplayAddress(ride.arrivee.adresse, ride.arrivee.lat, ride.arrivee.lng)
-                tvAmount.text = String.format("%.2f €", (ride.prixFinal ?: ride.prixEstime).coerceAtLeast(0.0))
+                tvAmount.text = Constants.formatAmount((ride.prixFinal ?: ride.prixEstime).coerceAtLeast(0.0))
 
                 lifecycleScope.launch {
                     val user = repository.getUserForDriver(ride.passagerId)

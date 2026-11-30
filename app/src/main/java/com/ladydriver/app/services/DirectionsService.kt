@@ -48,7 +48,7 @@ interface DirectionsApi {
         @Query("destination") destination: String,
         @Query("mode") mode: String = "driving",
         @Query("language") language: String = "fr",
-        @Query("key") key: String = Constants.MAPS_API_KEY
+        @Query("key") key: String = Constants.MAPS_WEB_API_KEY
     ): DirectionsResponse
 }
 

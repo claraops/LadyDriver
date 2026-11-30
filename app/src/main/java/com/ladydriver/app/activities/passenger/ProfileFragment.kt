@@ -91,12 +91,24 @@ class ProfileFragment : Fragment() {
         }
     }
 
+    private fun showPaymentMethodsInfo() {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Moyens de paiement")
+            .setMessage(
+                "Le paiement se choisit à la fin de chaque course :\n\n" +
+                    "• Orange Money\n" +
+                    "• MTN MoMo\n" +
+                    "• Espèces\n\n" +
+                    "Aucune carte bancaire n'est enregistrée dans l'application."
+            )
+            .setPositiveButton("Compris", null)
+            .show()
+    }
+
     private fun setupClickListeners() {
         binding.profileAvatar.setOnClickListener { showPhotoPicker() }
         binding.layoutEditProfile.setOnClickListener { showEditProfileDialog() }
-        binding.layoutPayment.setOnClickListener {
-            startActivity(Intent(requireContext(), PaymentActivity::class.java))
-        }
+        binding.layoutPayment.setOnClickListener { showPaymentMethodsInfo() }
         binding.layoutHistory.setOnClickListener {
             startActivity(Intent(requireContext(), PassengerHistoryActivity::class.java))
         }

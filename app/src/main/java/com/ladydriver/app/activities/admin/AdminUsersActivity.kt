@@ -16,6 +16,7 @@ import com.ladydriver.app.R
 import com.ladydriver.app.databinding.ActivityAdminUsersBinding
 import com.ladydriver.app.models.User
 import com.ladydriver.app.repository.FirebaseRepository
+import com.ladydriver.app.utils.Constants
 import kotlinx.coroutines.launch
 
 class AdminUsersActivity : AppCompatActivity() {
@@ -35,6 +36,7 @@ class AdminUsersActivity : AppCompatActivity() {
 
         adapter = UsersAdapter(
             onToggleVerify = { user, verified -> toggleVerify(user, verified) },
+            onToggleStatus = { user, statut -> toggleStatus(user, statut) },
             onDelete = { user -> confirmDelete(user) }
         )
         binding.recyclerView.layoutManager = LinearLayoutManager(this)
@@ -71,6 +73,22 @@ class AdminUsersActivity : AppCompatActivity() {
         }
     }
 
+    private fun toggleStatus(user: User, statut: String) {
+        lifecycleScope.launch {
+            val result = repository.setUserStatus(
+                user.uid, statut, repository.getCurrentUser()?.uid.orEmpty()
+            )
+            Toast.makeText(
+                this@AdminUsersActivity,
+                if (result.isSuccess) {
+                    if (statut == Constants.USER_STATUS_BLOCKED) "Compte bloqué" else "Compte activé"
+                } else "Échec : ${result.exceptionOrNull()?.message}",
+                Toast.LENGTH_SHORT
+            ).show()
+            loadUsers()
+        }
+    }
+
     private fun confirmDelete(user: User) {
         AlertDialog.Builder(this)
             .setTitle("Supprimer l'utilisateur")
@@ -89,6 +107,7 @@ class AdminUsersActivity : AppCompatActivity() {
 
     class UsersAdapter(
         private val onToggleVerify: (User, Boolean) -> Unit,
+        private val onToggleStatus: (User, String) -> Unit,
         private val onDelete: (User) -> Unit
     ) : RecyclerView.Adapter<UsersAdapter.ViewHolder>() {
 
@@ -116,6 +135,7 @@ class AdminUsersActivity : AppCompatActivity() {
             private val tvEmail: TextView = itemView.findViewById(R.id.tvEmail)
             private val tvRole: TextView = itemView.findViewById(R.id.tvRole)
             private val btnToggleVerify: Button = itemView.findViewById(R.id.btnToggleVerify)
+            private val btnToggleStatus: Button = itemView.findViewById(R.id.btnToggleStatus)
             private val btnDelete: Button = itemView.findViewById(R.id.btnDelete)
 
             fun bind(user: User) {
@@ -126,17 +146,26 @@ class AdminUsersActivity : AppCompatActivity() {
                 tvInitials.text = initials
                 tvName.text = fullName
                 tvEmail.text = user.email
-                tvRole.text = when (user.role) {
+                val roleLabel = when (user.role) {
                     "driver" -> "Chauffeur"
                     "admin" -> "Admin"
                     else -> "Client"
                 }
+                tvRole.text = "$roleLabel · ${if (user.statut == Constants.USER_STATUS_BLOCKED) "Bloqué" else "Actif"}"
 
                 btnToggleVerify.text = if (user.estVerifiee) "Vérifié ✓" else "Vérifier"
                 btnToggleVerify.isEnabled = !user.estVerifiee
 
+                val isBlocked = user.statut == Constants.USER_STATUS_BLOCKED
+                btnToggleStatus.text = if (isBlocked) "Activer" else "Bloquer"
                 btnToggleVerify.setOnClickListener {
                     onToggleVerify(user, !user.estVerifiee)
+                }
+                btnToggleStatus.setOnClickListener {
+                    onToggleStatus(
+                        user,
+                        if (isBlocked) Constants.USER_STATUS_ACTIVE else Constants.USER_STATUS_BLOCKED
+                    )
                 }
                 btnDelete.setOnClickListener { onDelete(user) }
             }

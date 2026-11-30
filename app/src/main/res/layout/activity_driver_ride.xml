@@ -228,12 +228,22 @@
                 android:id="@+id/tvPrice"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="0,00 €"
+                android:text="0 FCFA"
                 android:textSize="28sp"
                 android:textStyle="bold"
                 android:textColor="#1E88E5"
                 android:gravity="center"
                 android:layout_marginTop="12dp" />
+
+            <TextView
+                android:id="@+id/tvPaymentStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:text="Paiement en attente du client"
+                android:textColor="#6B7280"
+                android:textSize="13sp" />
 
             <Button
                 android:id="@+id/btnAccept"

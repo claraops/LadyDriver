@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Suivi de course LadyDriver</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root {
+      --primary: #1E88E5;
+      --primary-dark: #1565C0;
+      --accent: #EC4899;
+      --surface: #fff;
+      --surface-muted: #F8FAFC;
+      --text: #0F172A;
+      --muted: #475569;
+      --outline: #E2E8F0;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --error: #DC2626;
+      --shadow: 0 12px 32px rgba(15, 23, 42, .12);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: Inter, "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+    .app { height: 100%; display: flex; flex-direction: column; }
+    header {
+      background: var(--surface); border-bottom: 1px solid var(--outline);
+      padding: 16px 20px; display: flex; align-items: center; gap: 14px;
+      box-shadow: var(--shadow); z-index: 1000;
+    }
+    .brand {
+      width: 42px; height: 42px; border-radius: 13px; flex: 0 0 42px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 18px;
+    }
+    .brand-title { font-weight: 750; font-size: 17px; }
+    .brand-sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .live {
+      margin-left: auto; display: flex; align-items: center; gap: 7px;
+      background: #D1FAE5; color: #047857; padding: 7px 12px;
+      border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+    .live .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); animation: pulse 1.4s infinite; }
+    .live.ended { background: var(--outline); color: var(--muted); }
+    .live.ended .dot { background: var(--muted); animation: none; }
+    @keyframes pulse { 50% { opacity: .35; } }
+    main { flex: 1; position: relative; min-height: 0; }
+    #map { width: 100%; height: 100%; }
+    .panel {
+      position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%);
+      width: min(680px, calc(100% - 28px)); background: var(--surface);
+      border: 1px solid var(--outline); border-radius: 18px; box-shadow: var(--shadow);
+      padding: 17px 20px; z-index: 500;
+    }
+    .status { font-size: 16px; font-weight: 750; }
+    .status-sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .row { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+    .point { flex: 1; min-width: 0; }
+    .point-label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+    .point-value {
+      font-size: 13px; font-weight: 650; margin-top: 3px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .divider { width: 1px; height: 34px; background: var(--outline); }
+    .eta {
+      background: var(--primary); color: #fff; padding: 10px 14px;
+      border-radius: 12px; text-align: center; min-width: 96px;
+    }
+    .eta-value { font-size: 19px; font-weight: 800; line-height: 1.1; }
+    .eta-label { font-size: 10px; opacity: .85; text-transform: uppercase; letter-spacing: .06em; }
+    .meta {
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--outline);
+      display: flex; gap: 18px; flex-wrap: wrap; font-size: 12px; color: var(--muted);
+    }
+    .meta strong { color: var(--text); }
+    .stars { color: var(--warning); letter-spacing: 2px; }
+    .error {
+      position: absolute; inset: 0; display: none; place-items: center; padding: 24px;
+      background: var(--surface-muted); z-index: 600;
+    }
+    .error-card {
+      background: var(--surface); border: 1px solid var(--outline); border-radius: 18px;
+      box-shadow: var(--shadow); padding: 26px; text-align: center; max-width: 420px;
+    }
+    .error-card h1 { font-size: 18px; margin-bottom: 8px; }
+    .error-card p { color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .pin {
+      width: 22px; height: 22px; border-radius: 50%; border: 3px solid #fff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, .35);
+    }
+    .pin-depart { background: var(--primary); }
+    .pin-arrivee { background: var(--error); }
+    .pin-chauffeur { background: var(--success); width: 26px; height: 26px; }
+    @media (max-width: 640px) {
+      header { padding: 12px 14px; }
+      .panel { bottom: 10px; padding: 14px; }
+      .row { gap: 8px; }
+      .eta { min-width: 78px; padding: 8px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">LD</div>
+      <div>
+        <div class="brand-title">LadyDriver</div>
+        <div class="brand-sub">Suivi de course en direct</div>
+      </div>
+      <div class="live" id="liveBadge"><span class="dot"></span><span id="liveText">En direct</span></div>
+    </header>
+    <main>
+      <div id="map"></div>
+      <section class="panel">
+        <div class="status" id="status">Chargement du suivi…</div>
+        <div class="status-sub" id="statusSub">Actualisation automatique toutes les 5 secondes.</div>
+        <div class="row">
+          <div class="point">
+            <div class="point-label">Départ</div>
+            <div class="point-value" id="depart">—</div>
+          </div>
+          <div class="divider"></div>
+          <div class="point">
+            <div class="point-label">Arrivée</div>
+            <div class="point-value" id="arrivee">—</div>
+          </div>
+          <div class="eta">
+            <div class="eta-value" id="eta">—</div>
+            <div class="eta-label">minutes</div>
+          </div>
+        </div>
+        <div class="meta">
+          <div>Chauffeuse : <strong id="driverName">—</strong></div>
+          <div>Véhicule : <strong id="vehicle">—</strong></div>
+          <div>Montant : <strong id="price">—</strong></div>
+          <div id="ratingBlock" hidden>Note : <strong class="stars" id="rating"></strong></div>
+          <div id="freshnessBlock" hidden>Position : <strong id="freshness">—</strong></div>
+        </div>
+      </section>
+      <div class="error" id="error">
+        <div class="error-card">
+          <h1>Lien de suivi indisponible</h1>
+          <p id="errorText">Ce lien est invalide, expiré ou a été révoqué.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const ENDPOINT = "https://us-central1-uberkms-b05fa.cloudfunctions.net/getTripShare";
+    const token = new URLSearchParams(location.search).get("token") || "";
+    const map = L.map("map", { zoomControl: false }).setView([5.36, 4.008], 12);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+    L.control.zoom({ position: "bottomright" }).addTo(map);
+
+    const icon = (cls) => L.divIcon({ className: "pin " + cls, iconSize: [22, 22], iconAnchor: [11, 11] });
+    const markers = {
+      depart: L.marker([0, 0], { icon: icon("pin-depart") }),
+      arrivee: L.marker([0, 0], { icon: icon("pin-arrivee") }),
+      driver: L.marker([0, 0], { icon: icon("pin-chauffeur") })
+    };
+    let routeLayer = null;
+    let trailLayer = null;
+    let routeKey = "";
+    let ended = false;
+    let failures = 0;
+
+    const $ = (id) => document.getElementById(id);
+    const fmtAmount = (v) => new Intl.NumberFormat("fr-FR").format(Math.round(v || 0)) + " FCFA";
+    const address = (loc) => {
+      if (!loc || typeof loc.lat !== "number") return "—";
+      const text = (loc.adresse || "").trim();
+      return text.length > 3 ? text : loc.lat.toFixed(5) + ", " + loc.lng.toFixed(5);
+    };
+    const statusLabel = (s) => ({
+      en_attente: "Recherche d'un chauffeur",
+      programmee: "Course planifiée",
+      acceptee: "Chauffeur accepté",
+      chauffeur_en_route: "Chauffeur en route vers vous",
+      arrivee: "Le chauffeur est arrivé",
+      en_cours: "Course en cours",
+      terminee: "Course terminée",
+      annulee: "Course annulée"
+    }[s] || s);
+
+    async function fetchRoute(from, to, key) {
+      if (!from || !to || key === routeKey) return;
+      routeKey = key;
+      const url = `https://router.project-osrm.org/route/v1/driving/${from.lng},${from.lat};${to.lng},${to.lat}?overview=full&geometries=geojson`;
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        const route = data.routes && data.routes[0];
+        if (!route) return;
+        if (routeLayer) map.removeLayer(routeLayer);
+        if (trailLayer) map.removeLayer(trailLayer);
+        routeLayer = L.geoJSON(route.geometry, {
+          style: { color: "#EF4444", weight: 6, opacity: 0.92 }
+        }).addTo(map);
+        const remainingMinutes = Math.max(1, Math.round(route.duration / 60));
+        $("eta").textContent = remainingMinutes;
+        const bounds = L.latLngBounds([
+          [from.lat, from.lng], [to.lat, to.lng]
+        ]);
+        if (routeLayer.getBounds().isValid()) bounds.extend(routeLayer.getBounds());
+        map.fitBounds(bounds, { padding: [50, 50] });
+      } catch (e) {
+        $("eta").textContent = "—";
+      }
+    }
+
+    function drawTrail(depart, driverPos) {
+      if (trailLayer) { map.removeLayer(trailLayer); trailLayer = null; }
+      if (!depart || !driverPos) return;
+      const url = `https://router.project-osrm.org/route/v1/driving/${depart.lng},${depart.lat};${driverPos.lng},${driverPos.lat}?overview=full&geometries=geojson`;
+      fetch(url).then((r) => r.json()).then((data) => {
+        const route = data.routes && data.routes[0];
+        if (!route) return;
+        trailLayer = L.geoJSON(route.geometry, {
+          style: { color: "#9CA3AF", weight: 5, opacity: 0.75, dashArray: "6 8" }
+        }).addTo(map);
+      }).catch(() => {});
+    }
+
+    function render(data) {
+      $("status").textContent = statusLabel(data.status);
+      $("depart").textContent = address(data.depart);
+      $("arrivee").textContent = address(data.arrivee);
+      $("driverName").textContent = data.driverName || "En attente d'assignation";
+      $("price").textContent = fmtAmount(data.price);
+      const v = data.vehicle || {};
+      $("vehicle").textContent = [v.marque, v.modele, v.plaque].filter(Boolean).join(" · ") || "—";
+      if (data.reviewCount > 0) {
+        $("ratingBlock").hidden = false;
+        $("rating").textContent = "★".repeat(Math.min(5, Math.round(data.driverRating))) +
+          "☆".repeat(Math.max(0, 5 - Math.min(5, Math.round(data.driverRating))));
+      } else {
+        $("ratingBlock").hidden = true;
+      }
+      if (data.positionUpdatedAt) {
+        const age = Math.max(0, Math.round((Date.now() - data.positionUpdatedAt) / 1000));
+        $("freshness").textContent = age < 60 ? `il y a ${age} s` : `il y a ${Math.round(age / 60)} min`;
+        $("freshnessBlock").hidden = false;
+      } else {
+        $("freshnessBlock").hidden = true;
+      }
+
+      const dep = data.depart;
+      const arr = data.arrivee;
+      if (dep && typeof dep.lat === "number" && !markers.depart._map) markers.depart.setLatLng([dep.lat, dep.lng]).addTo(map);
+      if (arr && typeof arr.lat === "number" && !markers.arrivee._map) markers.arrivee.setLatLng([arr.lat, arr.lng]).addTo(map);
+      if (data.driverPosition) {
+        markers.driver.setLatLng([data.driverPosition.lat, data.driverPosition.lng]);
+        if (!markers.driver._map) markers.driver.addTo(map);
+      }
+
+      if (data.status === "en_cours" && data.driverPosition && arr) {
+        $("eta").textContent = data.estimatedMinutes || "—";
+        fetchRoute(data.driverPosition, arr, `course:${data.driverPosition.lat.toFixed(4)},${data.driverPosition.lng.toFixed(4)}`);
+        drawTrail(dep, data.driverPosition);
+      } else if (["acceptee", "chauffeur_en_route"].includes(data.status) && data.driverPosition && dep) {
+        fetchRoute(data.driverPosition, dep, `approche:${data.driverPosition.lat.toFixed(4)},${data.driverPosition.lng.toFixed(4)}`);
+      } else if (dep && arr) {
+        fetchRoute(dep, arr, `trajet:${dep.lat},${dep.lng}`);
+      }
+
+      if (!data.active) {
+        ended = true;
+        $("liveBadge").classList.add("ended");
+        $("liveText").textContent = "Suivi terminé";
+        $("statusSub").textContent = data.status === "terminee"
+          ? "La course est terminée. La passagère peut maintenant noter sa chauffeuse dans l'application."
+          : "Cette course a été annulée.";
+        $("eta").textContent = "—";
+      }
+    }
+
+    async function refresh() {
+      if (!token || ended) return;
+      try {
+        const res = await fetch(ENDPOINT + "?token=" + encodeURIComponent(token), { cache: "no-store" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Lien invalide");
+        failures = 0;
+        $("error").style.display = "none";
+        render(data);
+      } catch (e) {
+        failures += 1;
+        // Un simple accroc réseau ne doit pas masquer définitivement la carte.
+        if (failures >= 2) {
+          $("error").style.display = "grid";
+          $("errorText").textContent = e.message || "Impossible de charger le suivi.";
+        }
+      }
+    }
+
+    if (!token) {
+      $("error").style.display = "grid";
+    } else {
+      refresh();
+      setInterval(refresh, 5000);
+    }
+  </script>
+</body>
+</html>

@@ -1,9 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- ====== Charte de marque (conservée) ====== -->
     <color name="blue_primary">#1E88E5</color>
     <color name="blue_dark">#1565C0</color>
     <color name="blue_light">#BBDEFB</color>
     <color name="blue_bg">#E3F2FD</color>
+    <color name="pink_accent">#EC4899</color>
+
+    <!-- ====== Tokens sémantiques ====== -->
+    <color name="brand_primary">#1E88E5</color>
+    <color name="brand_primary_variant">#1565C0</color>
+    <color name="brand_on_primary">#FFFFFF</color>
+    <color name="brand_gradient_start">#1E88E5</color>
+    <color name="brand_gradient_end">#0EA5E9</color>
+
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_muted">#F8FAFC</color>
+    <color name="surface_alt">#F1F5F9</color>
+    <color name="on_surface">#0F172A</color>
+    <color name="on_surface_secondary">#475569</color>
+    <color name="on_surface_muted">#94A3B8</color>
+    <color name="outline">#E2E8F0</color>
+    <color name="outline_strong">#CBD5E1</color>
+
+    <color name="success">#10B981</color>
+    <color name="success_bg">#D1FAE5</color>
+    <color name="warning">#F59E0B</color>
+    <color name="warning_bg">#FEF3C7</color>
+    <color name="error">#DC2626</color>
+    <color name="error_bg">#FEE2E2</color>
+    <color name="info_bg">#E0F2FE</color>
+
+    <color name="scrim_dark">#1E293B</color>
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#475569</color>
+
+    <!-- ====== Conservés pour compatibilité ====== -->
     <color name="black">#1F2937</color>
     <color name="white">#FFFFFFFF</color>
     <color name="green">#10B981</color>
@@ -14,5 +46,4 @@
     <color name="gray_900">#1F2937</color>
     <color name="colorPrimary">#1E88E5</color>
     <color name="colorPrimaryDark">#1565C0</color>
-    <color name="pink_accent">#EC4899</color>
 </resources>

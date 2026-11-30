@@ -3,6 +3,7 @@ package com.ladydriver.app.repository
 import android.util.Log
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -10,8 +11,10 @@ import com.google.firebase.firestore.GeoPoint
 import com.google.firebase.firestore.Query
 import com.google.firebase.messaging.FirebaseMessaging
 import com.ladydriver.app.models.Driver
+import com.ladydriver.app.models.DriverBalance
 import com.ladydriver.app.models.DriverDocument
 import com.ladydriver.app.models.Location
+import com.ladydriver.app.models.Payout
 import com.ladydriver.app.models.Payroll
 import com.ladydriver.app.models.Payment
 import com.ladydriver.app.models.Review
@@ -27,7 +30,9 @@ import kotlinx.coroutines.tasks.await
 class FirebaseRepository {
 
     private val auth = FirebaseAuth.getInstance()
-    private val firestore = FirebaseFirestore.getInstance("default")
+    // Pas de databaseId explicite : le SDK doit utiliser la base (default) du projet.
+    // getInstance("default") cible une base nommée "default" qui n'existe pas.
+    private val firestore = FirebaseFirestore.getInstance()
 
     companion object {
         private const val TAG = "FirebaseRepository"
@@ -43,15 +48,57 @@ class FirebaseRepository {
     // ========== AUTHENTIFICATION ==========
 
     suspend fun registerUser(email: String, password: String, user: User): Result<FirebaseUser> {
+        var createdUser: FirebaseUser? = null
         return try {
-            val result = auth.createUserWithEmailAndPassword(email, password).await()
+            val result = try {
+                auth.createUserWithEmailAndPassword(email, password).await()
+            } catch (collision: FirebaseAuthUserCollisionException) {
+                // Le compte existe déjà dans Authentication (inscription précédente
+                // interrompue avant l'écriture Firestore). On tente de se connecter
+                // avec le mot de passe fourni : s'il correspond, on répare le profil.
+                try {
+                    auth.signInWithEmailAndPassword(email, password).await()
+                } catch (signInError: Exception) {
+                    throw Exception(
+                        "Cette adresse existe déjà dans Firebase Authentication. " +
+                            "Connectez-vous ou utilisez « Mot de passe oublié ».",
+                        signInError
+                    )
+                }
+            }
             val firebaseUser = result.user ?: throw Exception("Échec de création utilisateur")
-            user.uid = firebaseUser.uid
-            firebaseUser.sendEmailVerification().await()
-            firestore.collection(Constants.USERS_COLLECTION).document(firebaseUser.uid).set(user).await()
+            createdUser = firebaseUser
+            val uid = firebaseUser.uid
+            user.uid = uid
+
+            // Le profil Firestore est indispensable : sans lui, l'utilisateur est
+            // redirigé vers le mauvais espace (ou reste bloqué) à la connexion.
+            // On ne remplace pas un profil existant (sécurité du rôle).
+            val userRef = firestore.collection(Constants.USERS_COLLECTION).document(uid)
+            if (!userRef.get().await().exists()) {
+                userRef.set(user).await()
+            }
+
+            // L'e-mail de vérification ne doit jamais faire échouer l'inscription
+            // (quota épuisé, réseau indisponible, etc.).
+            try {
+                firebaseUser.sendEmailVerification().await()
+            } catch (e: Exception) {
+                Log.w(TAG, "sendEmailVerification error: ${e.message}")
+            }
+
             Result.success(firebaseUser)
         } catch (e: Exception) {
-            Log.e(TAG, "Erreur inscription: ${e.message}")
+            Log.e(TAG, "Erreur inscription: ${e.message}", e)
+            // Évite les comptes Auth orphelins : si Firestore a échoué, on supprime
+            // le compte fraîchement créé afin qu'une nouvelle tentative fonctionne.
+            createdUser?.let { fresh ->
+                try {
+                    fresh.delete().await()
+                } catch (deleteError: Exception) {
+                    Log.w(TAG, "rollback inscription error: ${deleteError.message}")
+                }
+            }
             Result.failure(e)
         }
     }
@@ -59,25 +106,28 @@ class FirebaseRepository {
     suspend fun loginUser(email: String, password: String): Result<FirebaseUser> {
         return try {
             val result = auth.signInWithEmailAndPassword(email, password).await()
-            val user = result.user ?: throw Exception("Échec connexion")
-            val userRef = firestore.collection(Constants.USERS_COLLECTION).document(user.uid)
+            val firebaseUser = result.user ?: throw Exception("Échec connexion")
+            val userRef = firestore.collection(Constants.USERS_COLLECTION).document(firebaseUser.uid)
+
             if (!userRef.get().await().exists()) {
-                val profil = com.ladydriver.app.models.User(
-                    email = user.email ?: "",
+                // Compte créé lors d'une inscription interrompue : on recrée un
+                // profil client minimal. Jamais de rôle admin depuis le client.
+                val profil = User(
+                    uid = firebaseUser.uid,
+                    email = firebaseUser.email ?: email,
                     nom = "",
-                    prenom = user.email?.substringBefore("@") ?: "Utilisateur",
+                    prenom = firebaseUser.email?.substringBefore("@") ?: "Utilisateur",
                     role = "passenger",
                     telephone = "",
                     photoUrl = ""
                 )
-                profil.uid = user.uid
                 userRef.set(profil).await()
             } else {
-                userRef.update("derniere_connexion", Timestamp.now()).await()
+                userRef.update("derniereConnexion", Timestamp.now()).await()
             }
-            Result.success(user)
+            Result.success(firebaseUser)
         } catch (e: Exception) {
-            Log.e(TAG, "Erreur connexion: ${e.message}")
+            Log.e(TAG, "Erreur connexion: ${e.message}", e)
             Result.failure(e)
         }
     }
@@ -135,6 +185,24 @@ class FirebaseRepository {
 
     suspend fun logout() {
         auth.signOut()
+    }
+
+    /** Supprime le compte en cours (utilisé si la création du profil chauffeur échoue). */
+    suspend fun deleteCurrentAccount(): Result<Unit> {
+        return try {
+            val uid = auth.currentUser?.uid
+                ?: return Result.failure(Exception("Aucun utilisateur connecté"))
+            try {
+                firestore.collection(Constants.USERS_COLLECTION).document(uid).delete().await()
+            } catch (e: Exception) {
+                Log.w(TAG, "deleteCurrentAccount Firestore error: ${e.message}")
+            }
+            auth.currentUser?.delete()?.await()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Log.e(TAG, "deleteCurrentAccount error: ${e.message}", e)
+            Result.failure(e)
+        }
     }
 
     suspend fun resetPassword(email: String): Result<Unit> {
@@ -320,11 +388,13 @@ class FirebaseRepository {
 
     suspend fun arriveAtPickup(rideId: String): Result<Unit> {
         return try {
+            val now = Timestamp.now()
             firestore.collection(Constants.RIDES_COLLECTION).document(rideId)
                 .update(
                     mapOf(
                         "statut" to Constants.RIDE_STATUS_ARRIVED,
-                        "etatsHistorique.${Constants.RIDE_STATUS_ARRIVED}" to Timestamp.now()
+                        "dateArrivee" to now,
+                        "etatsHistorique.${Constants.RIDE_STATUS_ARRIVED}" to now
                     )
                 ).await()
             val ride = getRideById(rideId).getOrNull()
@@ -345,20 +415,33 @@ class FirebaseRepository {
 
     suspend fun startRide(rideId: String): Result<Unit> {
         return try {
+            val now = Timestamp.now()
+            val ride = getRideById(rideId).getOrNull()
+            val minutes = ride?.dateArrivee?.let { arrivedAt ->
+                val elapsed = (now.seconds - arrivedAt.seconds).coerceAtLeast(0)
+                val fullMinutes = Math.ceil(elapsed / 60.0).toInt()
+                (fullMinutes - Constants.WAITING_GRACE_MINUTES).coerceAtLeast(0)
+            } ?: 0
+            val waitingAmount = minutes * Constants.WAITING_FEE_PER_MINUTE
+
             firestore.collection(Constants.RIDES_COLLECTION).document(rideId)
                 .update(
                     mapOf(
                         "statut" to Constants.RIDE_STATUS_STARTED,
-                        "dateDebut" to Timestamp.now(),
-                        "etatsHistorique.${Constants.RIDE_STATUS_STARTED}" to Timestamp.now()
+                        "dateDebut" to now,
+                        "attenteMinutesFacturees" to minutes,
+                        "montantAttente" to waitingAmount,
+                        "etatsHistorique.${Constants.RIDE_STATUS_STARTED}" to now
                     )
                 ).await()
-            val ride = getRideById(rideId).getOrNull()
             ride?.passagerId?.let { passengerId ->
+                val waitingNote = if (minutes > 0) {
+                    " Attente facturée : ${Constants.formatAmount(waitingAmount)}."
+                } else ""
                 sendNotificationToUser(
                     passengerId,
                     "Course démarrée",
-                    "Bonne route ! Nous vous suivons en temps réel.",
+                    "Bonne route ! Nous vous suivons en temps réel.$waitingNote",
                     "ride_started",
                     rideId
                 )
@@ -386,19 +469,18 @@ class FirebaseRepository {
                     )
                 ).await()
 
-            // Mettre à jour les stats du chauffeur
+            // Les gains de la chauffeuse sont crédités par le serveur lors de la
+            // confirmation du paiement (Cloud Functions). On ne touche ici qu'aux
+            // statistiques d'activité : jamais aux montants.
             ride.chauffeuseId?.let { driverId ->
                 val driverResult = getDriverData(driverId)
                 if (driverResult.isSuccess) {
                     val driver = driverResult.getOrNull()!!
-                    val commission = finalPrice * Constants.PLATFORM_COMMISSION
                     firestore.collection(Constants.DRIVERS_COLLECTION).document(driverId)
                         .update(
                             mapOf(
                                 "statutConduite" to Constants.DRIVER_STATUS_ONLINE,
                                 "estDisponible" to true,
-                                "argentGagne" to (driver.argentGagne + finalPrice - commission),
-                                "argentDisponible" to (driver.argentDisponible + finalPrice - commission),
                                 "nombreCourses" to (driver.nombreCourses + 1)
                             )
                         ).await()
@@ -409,8 +491,17 @@ class FirebaseRepository {
                 sendNotificationToUser(
                     passengerId,
                     "Course terminée",
-                    "Votre course est arrivée à destination. Montant : ${String.format("%.2f €", finalPrice)}",
+                    "Votre course est arrivée à destination. Montant : ${Constants.formatAmount(finalPrice)}",
                     "ride_completed",
+                    rideId
+                )
+                // On invite le passager à noter la chauffeuse : l'avis alimente
+                // directement la moyenne et le classement affiché à l'administration.
+                sendNotificationToUser(
+                    passengerId,
+                    "Notez votre course",
+                    "Votre avis aide les autres passagers à choisir leur chauffeuse.",
+                    "ride_review",
                     rideId
                 )
             }
@@ -480,6 +571,21 @@ class FirebaseRepository {
             Log.e(TAG, "getUserRides error: ${e.message}")
             emptyList()
         }
+    }
+
+    /** Historique passager en temps réel : une course active peut changer de statut à tout moment. */
+    fun observeUserRides(userId: String): Flow<List<Ride>> = callbackFlow {
+        val listener = firestore.collection(Constants.RIDES_COLLECTION)
+            .whereEqualTo("passagerId", userId)
+            .orderBy("dateDemande", Query.Direction.DESCENDING)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    close(error)
+                    return@addSnapshotListener
+                }
+                trySend(snapshot?.documents?.mapNotNull { it.toObject(Ride::class.java) } ?: emptyList())
+            }
+        awaitClose { listener.remove() }
     }
 
     suspend fun getDriverRides(driverId: String): List<Ride> {
@@ -706,6 +812,73 @@ class FirebaseRepository {
         }
     }
 
+    suspend fun getPaymentById(paymentId: String): Result<Payment> {
+        return try {
+            val doc = firestore.collection(Constants.PAYMENTS_COLLECTION).document(paymentId).get().await()
+            val payment = doc.toObject(Payment::class.java)
+            if (payment != null) Result.success(payment)
+            else throw Exception("Paiement non trouvé")
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    /** Écoute en temps réel le statut d'un paiement (écrit uniquement par le serveur). */
+    fun observePayment(paymentId: String): Flow<Payment?> = callbackFlow {
+        val listener = firestore.collection(Constants.PAYMENTS_COLLECTION).document(paymentId)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    close(error)
+                    return@addSnapshotListener
+                }
+                trySend(snapshot?.toObject(Payment::class.java))
+            }
+        awaitClose { listener.remove() }
+    }
+
+    suspend fun getDriverBalance(driverId: String): Result<DriverBalance> {
+        return try {
+            val doc = firestore.collection("driverBalances").document(driverId).get().await()
+            val balance = doc.toObject(DriverBalance::class.java)
+            if (balance != null) Result.success(balance)
+            else throw Exception("Solde non initialisé")
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun getDriverPayouts(driverId: String): List<Payout> {
+        return try {
+            val snapshot = firestore.collection("payouts")
+                .whereEqualTo("driverId", driverId)
+                .orderBy("dateCreation", Query.Direction.DESCENDING)
+                .get().await()
+            snapshot.documents.mapNotNull { it.toObject(Payout::class.java) }
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    /**
+     * Paiements en espèces encore non confirmés par la chauffeuse.
+     * Sert à lui proposer la confirmation à réception des billets.
+     */
+    suspend fun getPendingCashPayments(driverId: String): List<Payment> {
+        return try {
+            val snapshot = firestore.collection(Constants.PAYMENTS_COLLECTION)
+                .whereEqualTo("chauffeuseId", driverId)
+                .whereEqualTo("methode", Constants.PAYMENT_METHOD_CASH)
+                .whereEqualTo("statut", Constants.PAYMENT_STATUS_PENDING)
+                .orderBy("dateCreation", Query.Direction.DESCENDING)
+                .limit(10)
+                .get().await()
+            snapshot.documents.mapNotNull { it.toObject(Payment::class.java) }
+        } catch (e: Exception) {
+            Log.e(TAG, "getPendingCashPayments error: ${e.message}")
+            emptyList()
+        }
+    }
+
     // ========== AVIS (Review) ==========
 
     suspend fun addReview(review: Review): Result<String> {
@@ -744,11 +917,8 @@ class FirebaseRepository {
             val reviews = firestore.collection(Constants.REVIEWS_COLLECTION)
                 .whereEqualTo("destinataireId", driverId)
                 .get().await()
-            val avgNote = reviews.documents
-                .mapNotNull { it.toObject(Review::class.java) }
-                .map { it.note }
-                .average()
-                .toFloat()
+            val notes = reviews.documents.mapNotNull { it.toObject(Review::class.java) }.map { it.note }
+            val avgNote = if (notes.isEmpty()) 0f else (notes.sum().toDouble() / notes.size).toFloat()
             firestore.collection(Constants.DRIVERS_COLLECTION).document(driverId)
                 .update(
                     mapOf(
@@ -766,11 +936,8 @@ class FirebaseRepository {
             val reviews = firestore.collection(Constants.REVIEWS_COLLECTION)
                 .whereEqualTo("destinataireId", passengerId)
                 .get().await()
-            val avgNote = reviews.documents
-                .mapNotNull { it.toObject(Review::class.java) }
-                .map { it.note }
-                .average()
-                .toFloat()
+            val notes = reviews.documents.mapNotNull { it.toObject(Review::class.java) }.map { it.note }
+            val avgNote = if (notes.isEmpty()) 0f else (notes.sum().toDouble() / notes.size).toFloat()
             firestore.collection(Constants.USERS_COLLECTION).document(passengerId)
                 .update(
                     mapOf(
@@ -904,19 +1071,20 @@ class FirebaseRepository {
     // ========== CALCULS ==========
 
     fun calculatePrice(distanceKm: Double, durationMin: Int): Double {
-        val base = Constants.BASE_PRICE_EUR
-        val distancePrice = distanceKm.coerceAtLeast(0.0) * Constants.PRICE_PER_KM_EUR
-        val durationPrice = durationMin.coerceAtLeast(0) * Constants.PRICE_PER_MINUTE_EUR
+        val base = Constants.BASE_PRICE_XAF
+        val distancePrice = distanceKm.coerceAtLeast(0.0) * Constants.PRICE_PER_KM_XAF
+        val durationPrice = durationMin.coerceAtLeast(0) * Constants.PRICE_PER_MINUTE_XAF
         val price = base + distancePrice + durationPrice
-        return Math.round(price.coerceAtLeast(0.0) * 100.0) / 100.0
+        // XAF n'a pas de centimes : on arrondit au franc superieur le plus proche.
+        return Math.ceil(price.coerceAtLeast(Constants.MIN_RIDE_PRICE_XAF))
     }
 
     fun calculateCommission(price: Double): Double {
-        return price * Constants.PLATFORM_COMMISSION
+        return Math.ceil(price * Constants.PLATFORM_COMMISSION)
     }
 
     fun calculateDriverEarning(price: Double): Double {
-        return price * (1 - Constants.PLATFORM_COMMISSION)
+        return (price - calculateCommission(price)).coerceAtLeast(0.0)
     }
 
     // ========== STATISTIQUES ADMIN ==========
@@ -1004,11 +1172,15 @@ class FirebaseRepository {
         return try {
             firestore.collection(Constants.USERS_COLLECTION).document(userId).delete().await()
             firestore.collection(Constants.DRIVERS_COLLECTION).document(userId).delete().await()
-            auth.currentUser?.delete()?.await()
+            // Ne supprimer le compte Auth que s'il s'agit de l'utilisateur connecté :
+            // sinon l'admin supprimerait son propre compte au lieu de celui visé.
+            if (auth.currentUser?.uid == userId) {
+                auth.currentUser?.delete()?.await()
+            }
             Result.success(Unit)
         } catch (e: Exception) {
-            Log.e(TAG, "deleteUser error: ${e.message}")
-            Result.success(Unit)
+            Log.e(TAG, "deleteUser error: ${e.message}", e)
+            Result.failure(e)
         }
     }
 
@@ -1018,6 +1190,40 @@ class FirebaseRepository {
                 .update("estVerifiee", verified).await()
             Result.success(Unit)
         } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    /** Blocage/activation d'un compte, avec mise hors ligne immédiate du chauffeur. */
+    suspend fun setUserStatus(userId: String, statut: String, adminId: String): Result<Unit> {
+        return try {
+            firestore.runTransaction { tx ->
+                val userRef = firestore.collection(Constants.USERS_COLLECTION).document(userId)
+                val userSnap = tx.get(userRef)
+                if (!userSnap.exists()) throw IllegalStateException("Utilisateur introuvable")
+                val role = userSnap.getString("role") ?: "passenger"
+                tx.update(
+                    userRef,
+                    mapOf(
+                        "statut" to statut,
+                        "lastAdminId" to adminId,
+                        "dateModerationCompte" to Timestamp.now()
+                    )
+                )
+                if (role == "driver" && statut == Constants.USER_STATUS_BLOCKED) {
+                    tx.update(
+                        firestore.collection(Constants.DRIVERS_COLLECTION).document(userId),
+                        mapOf(
+                            "statutConduite" to Constants.DRIVER_STATUS_OFFLINE,
+                            "estDisponible" to false
+                        )
+                    )
+                }
+                null
+            }.await()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Log.e(TAG, "setUserStatus error: ${e.message}")
             Result.failure(e)
         }
     }
@@ -1033,22 +1239,6 @@ class FirebaseRepository {
         } catch (e: Exception) {
             Log.e(TAG, "getAllPayments error: ${e.message}")
             emptyList()
-        }
-    }
-
-    suspend fun submitRating(rideId: String, rating: Int, tags: String): Result<Unit> {
-        return try {
-            firestore.collection(Constants.REVIEWS_COLLECTION).add(
-                mapOf(
-                    "rideId" to rideId,
-                    "note" to rating,
-                    "commentaire" to tags,
-                    "dateCreation" to Timestamp.now()
-                )
-            ).await()
-            Result.success(Unit)
-        } catch (e: Exception) {
-            Result.failure(e)
         }
     }
 
@@ -1077,43 +1267,99 @@ class FirebaseRepository {
         }
     }
 
-    suspend fun updateDocumentStatus(docId: String, statut: String, commentaire: String, adminId: String): Result<Unit> {
+    /**
+     * Mise à jour atomique d'un document ET recalcul du profil chauffeur.
+     *
+     * Règle métier : le profil passe `valide` uniquement si TOUS les documents
+     * envoyés par le chauffeur sont `valide`. Peu importe leur nombre ou leurs
+     * types :tant qu'un seul document reste en attente, le profil reste en cours
+     * de vérification.
+     */
+    suspend fun reviewDriverDocument(
+        docId: String,
+        statut: String,
+        commentaire: String,
+        adminId: String
+    ): Result<Unit> {
         return try {
-            val driverId = firestore.collection(Constants.DOCUMENTS_COLLECTION).document(docId)
-                .get().await().getString("driverId")
+            val docRef = firestore.collection(Constants.DOCUMENTS_COLLECTION).document(docId)
+            val did = docRef.get().await().getString("driverId")
+                ?: throw IllegalStateException("Document introuvable : $docId")
+            val docs = getAllDriverDocuments(did)
 
-            firestore.collection(Constants.DOCUMENTS_COLLECTION).document(docId)
-                .update(
+            firestore.runTransaction { tx ->
+                tx.update(
+                    docRef,
                     mapOf(
                         "statut" to statut,
                         "commentaireAdmin" to commentaire,
                         "dateTraitement" to Timestamp.now(),
                         "adminId" to adminId
                     )
-                ).await()
+                )
+                tx.update(
+                    firestore.collection(Constants.DRIVERS_COLLECTION).document(did),
+                    computeDriverProfileUpdates(docs, adminId)
+                )
+                null
+            }.await()
+            val driverId = did
 
-            if (!driverId.isNullOrBlank()) {
-                when (statut) {
-                    Constants.DOC_STATUS_VALIDATED -> sendNotificationToUser(
-                        driverId, "Document validé", "Votre document a été accepté.", "doc_validated", ""
-                    )
-                    Constants.DOC_STATUS_REJECTED -> sendNotificationToUser(
-                        driverId, "Document refusé",
-                        if (commentaire.isBlank()) "Votre document a été refusé." else "Votre document a été refusé : $commentaire",
-                        "doc_rejected", ""
-                    )
-                    Constants.DOC_STATUS_ADDITIONAL_REQUESTED -> sendNotificationToUser(
-                        driverId, "Document complémentaire demandé",
-                        if (commentaire.isBlank()) "Veuillez fournir un document complémentaire."
-                        else "Veuillez fournir un document complémentaire : $commentaire",
-                        "doc_requested", ""
-                    )
-                }
-            }
+            notifyDocumentDecision(driverId, statut, commentaire)
             Result.success(Unit)
         } catch (e: Exception) {
-            Log.e(TAG, "updateDocumentStatus error: ${e.message}")
+            Log.e(TAG, "reviewDriverDocument error: ${e.message}")
             Result.failure(e)
+        }
+    }
+
+    suspend fun updateDocumentStatus(docId: String, statut: String, commentaire: String, adminId: String): Result<Unit> {
+        return reviewDriverDocument(docId, statut, commentaire, adminId)
+    }
+
+    private suspend fun notifyDocumentDecision(driverId: String, statut: String, commentaire: String) {
+        when (statut) {
+            Constants.DOC_STATUS_VALIDATED -> sendNotificationToUser(
+                driverId, "Document validé", "Votre document a été accepté.", "doc_validated", ""
+            )
+            Constants.DOC_STATUS_REJECTED -> sendNotificationToUser(
+                driverId, "Document refusé",
+                if (commentaire.isBlank()) "Votre document a été refusé." else "Votre document a été refusé : $commentaire",
+                "doc_rejected", ""
+            )
+            Constants.DOC_STATUS_ADDITIONAL_REQUESTED -> sendNotificationToUser(
+                driverId, "Document complémentaire demandé",
+                if (commentaire.isBlank()) "Veuillez fournir un document complémentaire."
+                else "Veuillez fournir un document complémentaire : $commentaire",
+                "doc_requested", ""
+            )
+        }
+    }
+
+    /** Recalcule l'état du profil à partir de la liste complète des documents. */
+    private fun computeDriverProfileUpdates(docs: List<DriverDocument>, adminId: String): Map<String, Any> {
+        val now = Timestamp.now()
+        return if (docs.isNotEmpty() && docs.all { it.statut == Constants.DOC_STATUS_VALIDATED }) {
+            mapOf(
+                "statutProfil" to Constants.DRIVER_PROFILE_VALIDATED,
+                "dateValidationProfil" to now,
+                "documentsValides" to true,
+                "adminCommentaireProfil" to "",
+                "lastAdminId" to adminId,
+                "dateModerationProfil" to now
+            )
+        } else {
+            val statutProfil = when {
+                docs.any { it.statut == Constants.DOC_STATUS_PENDING } -> Constants.DRIVER_PROFILE_PENDING
+                docs.any { it.statut == Constants.DOC_STATUS_ADDITIONAL_REQUESTED } -> Constants.DRIVER_PROFILE_DOCS_REQUESTED
+                else -> Constants.DRIVER_PROFILE_REJECTED
+            }
+            mapOf(
+                "statutProfil" to statutProfil,
+                "documentsValides" to false,
+                "lastAdminId" to adminId,
+                "dateModerationProfil" to now
+            )
         }
     }
 
@@ -1150,28 +1396,9 @@ class FirebaseRepository {
 
     suspend fun validateDriverProfile(driverId: String, adminId: String): Result<Unit> {
         return try {
-            val allValid = areAllDocumentsValidatedNew(driverId)
-            val updates = mutableMapOf<String, Any>(
-                "adminCommentaireProfil" to ""
-            )
-            if (allValid) {
-                updates["statutProfil"] = Constants.DRIVER_PROFILE_VALIDATED
-                updates["dateValidationProfil"] = Timestamp.now()
-                updates["documentsValides"] = true
-                updates["lastAdminId"] = adminId
-                updates["dateModerationProfil"] = Timestamp.now()
-            } else {
-                val pendingDocs = getDocumentsByDriverAndStatus(driverId, Constants.DOC_STATUS_PENDING)
-                val requestedDocs = getDocumentsByDriverAndStatus(driverId, Constants.DOC_STATUS_ADDITIONAL_REQUESTED)
-                updates["statutProfil"] = when {
-                    pendingDocs.isNotEmpty() -> Constants.DRIVER_PROFILE_PENDING
-                    requestedDocs.isNotEmpty() -> Constants.DRIVER_PROFILE_DOCS_REQUESTED
-                    else -> Constants.DRIVER_PROFILE_REJECTED
-                }
-                updates["documentsValides"] = false
-            }
+            val docs = getAllDriverDocuments(driverId)
             firestore.collection(Constants.DRIVERS_COLLECTION).document(driverId)
-                .update(updates).await()
+                .update(computeDriverProfileUpdates(docs, adminId)).await()
             Result.success(Unit)
         } catch (e: Exception) {
             Log.e(TAG, "validateDriverProfile error: ${e.message}")
@@ -1240,14 +1467,8 @@ class FirebaseRepository {
 
     private suspend fun areAllDocumentsValidatedNew(driverId: String): Boolean {
         return try {
-            val requiredTypes = Constants.ALL_DOCUMENT_TYPES.toSet()
-            val snapshot = firestore.collection(Constants.DOCUMENTS_COLLECTION)
-                .whereEqualTo("driverId", driverId).get().await()
-            val docs = snapshot.documents.mapNotNull { it.toObject(DriverDocument::class.java) }
-            val uploadedTypes = docs.map { it.type }.toSet()
-            val allRequiredUploaded = requiredTypes.all { req -> req in uploadedTypes }
-            val allValid = docs.all { it.statut == Constants.DOC_STATUS_VALIDATED }
-            allRequiredUploaded && allValid
+            val docs = getAllDriverDocuments(driverId)
+            docs.isNotEmpty() && docs.all { it.statut == Constants.DOC_STATUS_VALIDATED }
         } catch (e: Exception) {
             false
         }
@@ -1615,6 +1836,17 @@ class FirebaseRepository {
         } catch (e: Exception) {
             Log.e(TAG, "getAllSupportTickets error: ${e.message}")
             emptyList()
+        }
+    }
+
+    suspend fun getSupportTicketById(ticketId: String): com.ladydriver.app.models.SupportTicket? {
+        return try {
+            val snap = firestore.collection(Constants.SUPPORT_TICKETS_COLLECTION)
+                .document(ticketId).get().await()
+            snap.toObject(com.ladydriver.app.models.SupportTicket::class.java)
+        } catch (e: Exception) {
+            Log.e(TAG, "getSupportTicketById error: ${e.message}")
+            null
         }
     }
 

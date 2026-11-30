@@ -4,9 +4,11 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Location
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.lifecycleScope
@@ -22,9 +24,16 @@ import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.gms.maps.model.Polyline
 import com.google.android.gms.maps.model.PolylineOptions
 import com.ladydriver.app.R
+import com.ladydriver.app.data.MobileMoneyClient
+import com.ladydriver.app.data.TripShareClient
+import com.ladydriver.app.data.TripShareUi
 import com.ladydriver.app.databinding.ActivityDriverRideBinding
 import com.ladydriver.app.models.Ride
+import com.ladydriver.app.models.totalAPayer
 import com.ladydriver.app.repository.FirebaseRepository
+import com.ladydriver.app.services.LocationService
+import com.ladydriver.app.services.TrackingNotifications
+import com.ladydriver.app.utils.Constants
 import com.ladydriver.app.utils.RouteUtils
 import com.ladydriver.app.utils.ReverseGeocodingUtils
 import kotlinx.coroutines.Job
@@ -45,8 +54,14 @@ class DriverRideActivity : AppCompatActivity() {
     private var routeCasing: Polyline? = null
     private var routeJob: Job? = null
     private var locationJob: Job? = null
+    private var paymentObserverJob: Job? = null
     private var lastRouteStart: LatLng? = null
     private var ratingLaunched = false
+    private var previousStatus: String? = null
+
+    private val requestTrackingPermissions = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -65,11 +80,36 @@ class DriverRideActivity : AppCompatActivity() {
             return
         }
 
+        requestPermissionsIfNeeded()
         setupMap()
         enableLocation()
         startLocationPolling()
         setupButtons()
         observeRideUpdates()
+        observePayment()
+
+        // Le suivi reste actif même quand l'écran est quitté : publication de
+        // position via le foreground service, pas seulement via cette Activity.
+        LocationService.start(this, rideId)
+    }
+
+    private fun requestPermissionsIfNeeded() {
+        val needed = mutableListOf<String>()
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) !=
+            PackageManager.PERMISSION_GRANTED &&
+            ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            needed += Manifest.permission.ACCESS_FINE_LOCATION
+            needed += Manifest.permission.ACCESS_COARSE_LOCATION
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            needed += Manifest.permission.POST_NOTIFICATIONS
+        }
+        if (needed.isNotEmpty()) requestTrackingPermissions.launch(needed.toTypedArray())
     }
 
     private fun setupMap() {
@@ -142,7 +182,14 @@ class DriverRideActivity : AppCompatActivity() {
                 val r = rideResult.getOrNull()!!
                 ride = r
                 displayAddresses(r)
-                binding.tvPrice.text = String.format("%.2f €", r.prixEstime.coerceAtLeast(0.0))
+                binding.tvPrice.text = Constants.formatAmount(r.totalAPayer())
+                if (r.montantAttente > 0) {
+                    Toast.makeText(
+                        this@DriverRideActivity,
+                        "Attente facturée : ${r.attenteMinutesFacturees} min · ${Constants.formatAmount(r.montantAttente)}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
 
                 updateMapMarkers(r)
                 val pickup = LatLng(r.depart.lat, r.depart.lng)
@@ -193,8 +240,33 @@ class DriverRideActivity : AppCompatActivity() {
     private fun observeRideUpdates() {
         lifecycleScope.launch {
             repository.observeRide(rideId!!).collect { updatedRide ->
+                val statusChanged = updatedRide.statut != previousStatus
+                previousStatus = updatedRide.statut
                 ride = updatedRide
                 updateUIForStatus(updatedRide.statut)
+                if (statusChanged) applyStatusToTracking(updatedRide)
+            }
+        }
+    }
+
+    /** Départ/arrivée figés et cartographie recadrée à chaque changement de statut. */
+    private fun applyStatusToTracking(r: Ride) {
+        updateMapMarkers(r)
+        if (::googleMap.isInitialized) {
+            val departure = LatLng(r.depart.lat, r.depart.lng)
+            val destination = LatLng(r.arrivee.lat, r.arrivee.lng)
+            val target = if (r.statut == Constants.RIDE_STATUS_STARTED) destination else departure
+            fitCameraToApart(currentPosition() ?: departure, target)
+        }
+        when (r.statut) {
+            Constants.RIDE_STATUS_ACCEPTED,
+            Constants.RIDE_STATUS_DRIVER_ARRIVING,
+            Constants.RIDE_STATUS_ARRIVED,
+            Constants.RIDE_STATUS_STARTED -> LocationService.start(this, r.id)
+            Constants.RIDE_STATUS_COMPLETED, Constants.RIDE_STATUS_CANCELLED -> {
+                LocationService.stop(this)
+                TrackingNotifications.cancelRideNotification(this)
+                TripShareClient.clearLink(this, r.id)
             }
         }
     }
@@ -257,6 +329,33 @@ class DriverRideActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    /** Statut du moyen de paiement choisi par la passagère. */
+    private fun observePayment() {
+        paymentObserverJob?.cancel()
+        paymentObserverJob = lifecycleScope.launch {
+            repository.observePayment(rideId!!).collect { payment ->
+                binding.tvPaymentStatus.text = when (payment?.statut) {
+                    Constants.PAYMENT_STATUS_AUTHORIZED ->
+                        "Paiement ${payment?.methode?.methodLabel().orEmpty()} pré-autorisé · capture après la course"
+                    Constants.PAYMENT_STATUS_PENDING ->
+                        "Paiement en espèces à confirmer à la fin"
+                    Constants.PAYMENT_STATUS_SUCCESS ->
+                        "Paiement capturé · gains crédités"
+                    Constants.PAYMENT_STATUS_RELEASED ->
+                        "Autorisation levée (course annulée)"
+                    else -> "En attente du choix de paiement de la passagère"
+                }
+            }
+        }
+    }
+
+    private fun String.methodLabel(): String = when (this) {
+        Constants.PAYMENT_METHOD_ORANGE -> "Orange Money"
+        Constants.PAYMENT_METHOD_MTN -> "MTN MoMo"
+        Constants.PAYMENT_METHOD_CASH -> "en espèces"
+        else -> this
     }
 
     private fun loadPassengerInfo() {
@@ -328,10 +427,34 @@ class DriverRideActivity : AppCompatActivity() {
         }
 
         binding.btnComplete.setOnClickListener {
+            binding.btnComplete.isEnabled = false
             lifecycleScope.launch {
-                val finalPrice = (ride?.prixFinal ?: ride?.prixEstime ?: 0.0).coerceAtLeast(0.0)
-                repository.completeRide(rideId!!, finalPrice)
-                Toast.makeText(this@DriverRideActivity, "Course terminée", Toast.LENGTH_SHORT).show()
+                val currentRideId = rideId ?: return@launch
+                val finalPrice = ride?.totalAPayer() ?: 0.0
+                val completed = repository.completeRide(currentRideId, finalPrice)
+                if (completed.isFailure) {
+                    binding.btnComplete.isEnabled = true
+                    Toast.makeText(
+                        this@DriverRideActivity,
+                        "Impossible de terminer : ${completed.exceptionOrNull()?.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    return@launch
+                }
+                // La chauffeuse capture le montant : le serveur debite le client
+                // et credite les gains. Aucun montant n'est ecrit par l'application.
+                val capture = MobileMoneyClient.capturePayment(currentRideId)
+                binding.btnComplete.isEnabled = true
+                if (capture.isSuccess) {
+                    binding.tvPaymentStatus.text = "Paiement capturé · gains crédités"
+                    Toast.makeText(this@DriverRideActivity, "Course terminée et paiement confirmé", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(
+                        this@DriverRideActivity,
+                        "Course terminée. Paiement à confirmer : ${capture.exceptionOrNull()?.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
             }
         }
 
@@ -350,16 +473,13 @@ class DriverRideActivity : AppCompatActivity() {
 
     private fun shareTrip() {
         val r = ride ?: return
-        val origin = LatLng(r.depart.lat, r.depart.lng)
-        val dest = LatLng(r.arrivee.lat, r.arrivee.lng)
-        val url = "https://www.google.com/maps/dir/?api=1&origin=${origin.latitude},${origin.longitude}" +
-                "&destination=${dest.latitude},${dest.longitude}&travelmode=driving"
-        val text = "LadyDriver - suivez mon trajet en direct.\n$url"
-        val share = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, text)
-        }
-        startActivity(Intent.createChooser(share, "Partager mon trajet"))
+        TripShareUi.open(this, r.id)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val id = rideId ?: return
+        TripShareUi.handleContactResult(this, id, requestCode, data)
     }
 
     private fun drawRoute(start: LatLng, end: LatLng) {
@@ -394,6 +514,7 @@ class DriverRideActivity : AppCompatActivity() {
     override fun onDestroy() {
         locationJob?.cancel()
         routeJob?.cancel()
+        paymentObserverJob?.cancel()
         super.onDestroy()
     }
 }

@@ -161,7 +161,7 @@ class AdminSearchActivity : AppCompatActivity() {
                     "Chauffeuse : ${ride.chauffeuseId ?: "non assignée"}\n" +
                     "Départ : ${ReverseGeocodingUtils.formatDisplayAddress(ride.depart.adresse, ride.depart.lat, ride.depart.lng)}\n" +
                     "Arrivée : ${ReverseGeocodingUtils.formatDisplayAddress(ride.arrivee.adresse, ride.arrivee.lat, ride.arrivee.lng)}\n" +
-                    "Prix : ${String.format(Locale.FRANCE, "%.2f €", price)}\n" +
+                    "Prix : ${Constants.formatAmount(price)}\n" +
                     "Demandée le : ${dateFmt.format(ride.dateDemande.toDate())}"
             )
             .setPositiveButton("OK", null)

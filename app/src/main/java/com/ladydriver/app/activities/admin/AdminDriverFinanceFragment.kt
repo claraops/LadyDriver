@@ -14,6 +14,7 @@ import com.ladydriver.app.R
 import com.ladydriver.app.databinding.FragmentAdminDriverFinanceBinding
 import com.ladydriver.app.models.Payment
 import com.ladydriver.app.repository.FirebaseRepository
+import com.ladydriver.app.utils.Constants
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -44,7 +45,7 @@ class AdminDriverFinanceFragment : Fragment() {
             lifecycleScope.launch {
                 val balance = repository.calculateDriverBalance(driverId)
                 loadData()
-                Toast.makeText(requireContext(), "Solde recalculé : ${String.format("%.2f €", balance.coerceAtLeast(0.0))}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Solde recalculé : ${Constants.formatAmount(balance.coerceAtLeast(0.0))}", Toast.LENGTH_SHORT).show()
             }
         }
         loadData()
@@ -55,8 +56,8 @@ class AdminDriverFinanceFragment : Fragment() {
             val driver = repository.getDriverData(driverId)
             if (driver.isSuccess) {
                 val d = driver.getOrNull()!!
-                binding.tvBalance.text = String.format("%.2f €", d.argentDisponible.coerceAtLeast(0.0))
-                binding.tvTotalEarned.text = String.format("%.2f €", d.argentGagne.coerceAtLeast(0.0))
+                binding.tvBalance.text = Constants.formatAmount(d.argentDisponible.coerceAtLeast(0.0))
+                binding.tvTotalEarned.text = Constants.formatAmount(d.argentGagne.coerceAtLeast(0.0))
                 binding.tvPaidRides.text = "${d.nombreCourses} courses"
             }
 
@@ -96,7 +97,7 @@ class AdminDriverFinanceFragment : Fragment() {
                     else -> android.graphics.Color.parseColor("#EF4444")
                 })
                 tvClientName.text = "Course ${payment.rideId.take(8)}"
-                tvAmount.text = String.format("+%.2f €", payment.montantChauffeur.coerceAtLeast(0.0))
+                tvAmount.text = "+${Constants.formatAmount(payment.montantChauffeur.coerceAtLeast(0.0))}"
                 tvFrom.text = ""
                 tvTo.text = ""
             }

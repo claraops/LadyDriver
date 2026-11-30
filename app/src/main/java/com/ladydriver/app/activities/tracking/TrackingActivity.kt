@@ -1,11 +1,18 @@
 package com.ladydriver.app.activities.tracking
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
 import androidx.lifecycle.lifecycleScope
+import com.bumptech.glide.Glide
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.SupportMapFragment
@@ -17,10 +24,17 @@ import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.gms.maps.model.Polyline
 import com.google.android.gms.maps.model.PolylineOptions
 import com.ladydriver.app.R
+import com.ladydriver.app.data.MobileMoneyClient
+import com.ladydriver.app.data.TripShareClient
+import com.ladydriver.app.data.TripShareUi
+import com.ladydriver.app.utils.Constants
 import com.ladydriver.app.activities.passenger.PaymentActivity
+import com.ladydriver.app.activities.passenger.PaymentSuccessActivity
 import com.ladydriver.app.databinding.ActivityTrackingBinding
 import com.ladydriver.app.models.Ride
+import com.ladydriver.app.models.totalAPayer
 import com.ladydriver.app.repository.FirebaseRepository
+import com.ladydriver.app.services.TrackingNotifications
 import com.ladydriver.app.utils.ReverseGeocodingUtils
 import com.ladydriver.app.utils.RouteUtils
 import kotlinx.coroutines.Job
@@ -41,12 +55,33 @@ class TrackingActivity : AppCompatActivity() {
     private var routeCasing: Polyline? = null
     private var trailLine: Polyline? = null
     private var routeJob: Job? = null
+    private var rideObserverJob: Job? = null
     private var driverObserverJob: Job? = null
     private var lastDriverPos: LatLng? = null
     private var lastRouteTime = 0L
     private var fullRouteCache: List<LatLng>? = null
     private var lastFullRouteFetch = 0L
     private var addressesResolved = false
+    private var driverPhone: String? = null
+    private var paymentObserverJob: Job? = null
+    private var paymentSuccessLaunched = false
+
+    private val requestNotificationPermission = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { }
+
+    private val paymentLauncher: ActivityResultLauncher<Intent> =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) {
+                lifecycleScope.launch {
+                    val refreshed = repository.getRideById(rideId ?: return@launch).getOrNull()
+                    if (refreshed != null) {
+                        ride = refreshed
+                        updateUI(refreshed, null)
+                    }
+                }
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,6 +94,13 @@ class TrackingActivity : AppCompatActivity() {
             Toast.makeText(this, "Course introuvable", Toast.LENGTH_SHORT).show()
             finish()
             return
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
 
         setupMap()
@@ -78,39 +120,148 @@ class TrackingActivity : AppCompatActivity() {
 
     private fun setupListeners() {
         binding.fabCallDriver.setOnClickListener {
-            Toast.makeText(this, "Appel du chauffeur...", Toast.LENGTH_SHORT).show()
+            val phone = driverPhone
+            if (phone.isNullOrBlank()) {
+                Toast.makeText(this, "Numéro du chauffeur indisponible pour le moment", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            startActivity(Intent(Intent.ACTION_DIAL).apply {
+                data = android.net.Uri.parse("tel:$phone")
+            })
         }
         binding.btnShare.setOnClickListener { shareTrip() }
+        binding.btnChoosePayment.setOnClickListener {
+            val price = ride?.totalAPayer() ?: 0.0
+            paymentLauncher.launch(Intent(this@TrackingActivity, PaymentActivity::class.java).apply {
+                putExtra("ride_id", rideId)
+                putExtra("estimated_price", price)
+                putExtra(PaymentActivity.EXTRA_MODE, PaymentActivity.MODE_AUTHORIZE)
+            })
+        }
         binding.btnCancel.setOnClickListener {
             lifecycleScope.launch {
+                val currentRideId = rideId ?: return@launch
                 val userId = repository.getCurrentUser()?.uid ?: ""
-                repository.cancelRide(rideId!!, "Annulé par le passager", userId)
+                repository.cancelRide(currentRideId, "Annulé par le passager", userId)
+                // Si une pré-autorisation digital a été posée, on la lève côté serveur.
+                MobileMoneyClient.releasePayment(currentRideId)
                 Toast.makeText(this@TrackingActivity, "Course annulée", Toast.LENGTH_SHORT).show()
                 finish()
             }
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val nextRideId = intent.getStringExtra("ride_id")
+        if (nextRideId.isNullOrBlank() || nextRideId == rideId) return
+
+        // Réouverture depuis la notification ou l'historique sur une autre course :
+        // on repart d'un état propre au lieu de garder les marqueurs précédents.
+        rideObserverJob?.cancel()
+        driverObserverJob?.cancel()
+        routeJob?.cancel()
+        rideId = nextRideId
+        ride = null
+        addressesResolved = false
+        lastDriverPos = null
+        fullRouteCache = null
+        lastFullRouteFetch = 0L
+        driverMarker?.remove()
+        pickupMarker?.remove()
+        destinationMarker?.remove()
+        driverMarker = null
+        pickupMarker = null
+        destinationMarker = null
+        removeRoute()
+        removeTrail()
+        observeRideUpdates()
+    }
+
     private fun observeRideUpdates() {
-        lifecycleScope.launch {
+        rideObserverJob?.cancel()
+        rideObserverJob = lifecycleScope.launch {
             repository.observeRide(rideId!!).collect { updatedRide ->
                 val prevStatut = ride?.statut
                 ride = updatedRide
                 updateUI(updatedRide, prevStatut)
+                updatePersistentNotification(updatedRide)
 
                 when (updatedRide.statut) {
                     "terminee" -> {
-                        binding.tripStatus.text = "Course terminée. Merci !"
-                        delay(1200)
-                        startActivity(Intent(this@TrackingActivity, PaymentActivity::class.java).apply {
-                            putExtra("ride_id", rideId)
-                            putExtra("estimated_price", (updatedRide.prixFinal ?: updatedRide.prixEstime).coerceAtLeast(0.0))
-                        })
-                        finish()
+                        binding.tripStatus.text = "Course terminée. Confirmation du paiement en cours…"
+                        TripShareClient.clearLink(this@TrackingActivity, updatedRide.id)
+                        observePaymentForCompletion()
+                    }
+                    "annulee" -> {
+                        binding.tripStatus.text = "Course annulée"
+                        TripShareClient.clearLink(this@TrackingActivity, updatedRide.id)
                     }
                 }
             }
         }
+    }
+
+    /**
+     * Après la fin de course, on attend la capture effectuée par la chauffeuse.
+     * Le passager n'a plus rien à payer : l'écran de suivi bascule vers le
+     * récapitulatif et la notation dès que le serveur confirme le débit.
+     */
+    private fun observePaymentForCompletion() {
+        if (paymentSuccessLaunched) return
+        paymentObserverJob?.cancel()
+        paymentObserverJob = lifecycleScope.launch {
+            repository.observePayment(rideId!!).collect { payment ->
+                when (payment?.statut) {
+                    Constants.PAYMENT_STATUS_SUCCESS -> {
+                        if (paymentSuccessLaunched) return@collect
+                        paymentSuccessLaunched = true
+                        paymentObserverJob?.cancel()
+                        delay(600)
+                        startActivity(
+                            Intent(this@TrackingActivity, PaymentSuccessActivity::class.java).apply {
+                                putExtra("ride_id", rideId)
+                                putExtra("driver_id", ride?.chauffeuseId.orEmpty())
+                                putExtra("payment_id", payment.id.ifBlank { rideId })
+                                putExtra("amount", ride?.totalAPayer() ?: 0.0)
+                                putExtra("method", payment.methode)
+                                putExtra("is_cash", payment.methode == Constants.PAYMENT_METHOD_CASH)
+                                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+                            }
+                        )
+                        finish()
+                    }
+                    Constants.PAYMENT_STATUS_RELEASED -> {
+                        binding.tripStatus.text = "Paiement annulé (course non effectuée)"
+                    }
+                    Constants.PAYMENT_STATUS_FAILED -> {
+                        binding.tripStatus.text = "Paiement refusé — contactez le support"
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * La notification reste épinglée tant que la course n'est pas terminée :
+     * un tap ramène directement ici, même depuis un autre écran ou l'accueil.
+     */
+    private fun updatePersistentNotification(r: Ride) {
+        val active = r.statut != Constants.RIDE_STATUS_COMPLETED && r.statut != Constants.RIDE_STATUS_CANCELLED
+        if (!active) {
+            TrackingNotifications.cancelRideNotification(this)
+            return
+        }
+        val (title, body) = when (r.statut) {
+            Constants.RIDE_STATUS_WAITING -> "Recherche de votre chauffeur" to "Suivez l'évolution de votre course en temps réel."
+            Constants.RIDE_STATUS_ACCEPTED, Constants.RIDE_STATUS_DRIVER_ARRIVING ->
+                "Votre chauffeur arrive" to "Position et itinéraire mis à jour en direct."
+            Constants.RIDE_STATUS_ARRIVED -> "Votre chauffeur est arrivé" to "Il vous attend au point de prise en charge."
+            Constants.RIDE_STATUS_STARTED -> "Course en cours" to "Itinéraire, trajectoire et temps restant mis à jour en direct."
+            else -> "Course LadyDriver" to "Touchez pour ouvrir le suivi."
+        }
+        TrackingNotifications.showRideNotification(this, rideId!!, title, body, active = true)
     }
 
     private fun updateUI(ride: Ride, prevStatut: String?) {
@@ -128,7 +279,27 @@ class TrackingActivity : AppCompatActivity() {
             lastDriverPos = null
         }
 
-        binding.tvPrice.text = String.format("%.2f €", (ride.prixFinal ?: ride.prixEstime).coerceAtLeast(0.0))
+        binding.tvPrice.text = Constants.formatAmount(ride.totalAPayer())
+
+        val paymentStatus = ride.paiementStatut.orEmpty()
+        binding.tvPaymentStatus.text = when (paymentStatus) {
+            Constants.PAYMENT_STATUS_AUTHORIZED -> "Paiement pré-autorisé · débit à la fin"
+            Constants.PAYMENT_STATUS_PENDING -> "Paiement en espèces à l'arrivée"
+            Constants.PAYMENT_STATUS_SUCCESS -> "Paiement confirmé"
+            Constants.PAYMENT_STATUS_RELEASED -> "Paiement annulé"
+            Constants.PAYMENT_STATUS_FAILED -> "Paiement refusé"
+            else -> "Paiement à choisir avant l'acceptation"
+        }
+        if (ride.montantAttente > 0) {
+            binding.tvPaymentStatus.text = "${binding.tvPaymentStatus.text} · attente ${Constants.formatAmount(ride.montantAttente)}"
+        }
+        val waitingForPayment = listOf("en_attente", "programmee").contains(ride.statut) &&
+            paymentStatus !in listOf(
+                Constants.PAYMENT_STATUS_AUTHORIZED,
+                Constants.PAYMENT_STATUS_PENDING,
+                Constants.PAYMENT_STATUS_SUCCESS
+            )
+        binding.btnChoosePayment.visibility = if (waitingForPayment) View.VISIBLE else View.GONE
 
         val (statusText, etaText) = when (ride.statut) {
             "en_attente" -> Pair("Recherche d'un chauffeur...", "~${ride.dureeEstimeeMinutes} min")
@@ -155,17 +326,11 @@ class TrackingActivity : AppCompatActivity() {
             fitCameraToApart(LatLng(ride.depart.lat, ride.depart.lng), LatLng(ride.arrivee.lat, ride.arrivee.lng))
         }
 
-        if (ride.statut == "en_cours" && prevStatut != "en_cours") {
-            binding.btnCancelRide.apply {
-                text = "Terminer la course"
-                setOnClickListener {
-                    val finalPrice = (ride.prixFinal ?: ride.prixEstime).coerceAtLeast(0.0)
-                    lifecycleScope.launch {
-                        repository.completeRide(rideId!!, finalPrice)
-                    }
-                }
-                visibility = View.VISIBLE
-            }
+        // La fin de course est décidée par la chauffeuse : le passager suit
+        // seulement le trajet et attend la confirmation de paiement.
+        if (ride.statut == "en_cours") {
+            binding.btnCancelRide.visibility = View.GONE
+            binding.tripStatus.text = "Course en cours · la chauffeuse terminera le trajet"
         }
 
         if (ride.statut == "en_attente" || ride.statut == "acceptee") {
@@ -200,12 +365,42 @@ class TrackingActivity : AppCompatActivity() {
 
     private fun loadDriverInfo(driverId: String) {
         lifecycleScope.launch {
-            val driverResult = repository.getDriverData(driverId)
-            if (driverResult.isSuccess) {
-                val driver = driverResult.getOrNull()
-                binding.driverName.text = driver?.nomComplet ?: "Chauffeur"
-                binding.carDetails.text = driver?.numeroLicence?.takeIf { it.isNotBlank() } ?: ""
+            val driver = repository.getDriverData(driverId).getOrNull()
+            val user = repository.getUserData(driverId).getOrNull()
+
+            val fullName = listOfNotNull(user?.prenom?.takeIf { it.isNotBlank() }, user?.nom?.takeIf { it.isNotBlank() })
+                .joinToString(" ")
+                .ifBlank { driver?.nomComplet }
+                ?.ifBlank { "Votre chauffeuse" }
+            binding.driverName.text = fullName
+            binding.carDetails.text = driver?.numeroLicence?.takeIf { it.isNotBlank() }
+                ?.let { "Chauffeuse agréée · $it" } ?: "Chauffeuse agréée"
+            driverPhone = user?.telephone?.takeIf { it.isNotBlank() }
+            user?.photoUrl?.takeIf { it.isNotBlank() }?.let { photoUrl ->
+                Glide.with(this@TrackingActivity).load(photoUrl).into(binding.driverPhoto)
+            }
+
+            val reviewCount = driver?.nombreAvis ?: 0
+            binding.ratingRow.visibility = if (reviewCount > 0) View.VISIBLE else View.GONE
+            if (reviewCount > 0) {
                 binding.rating.text = String.format("%.1f", driver?.noteMoyenne ?: 0.0)
+            }
+
+            val vehicles = repository.getDriverVehicles(driverId).getOrNull().orEmpty()
+            val vehicle = vehicles.firstOrNull { it.id == driver?.vehiculeActuelId }
+                ?: vehicles.firstOrNull()
+            if (vehicle != null) {
+                val label = listOfNotNull(vehicle.marque.takeIf { it.isNotBlank() }, vehicle.modele.takeIf { it.isNotBlank() })
+                    .joinToString(" ")
+                binding.vehicleDetails.text = label.ifBlank { "Véhicule de la chauffeuse" }
+                binding.vehiclePlate.text = vehicle.plaqueImmatriculation.takeIf { it.isNotBlank() }
+                    ?.let { "Plaque : $it" } ?: ""
+                if (vehicle.photoUrl.isNotBlank()) {
+                    Glide.with(this@TrackingActivity).load(vehicle.photoUrl).into(binding.vehiclePhoto)
+                }
+            } else {
+                binding.vehicleDetails.text = "Véhicule de la chauffeuse"
+                binding.vehiclePlate.text = ""
             }
         }
     }
@@ -342,16 +537,13 @@ class TrackingActivity : AppCompatActivity() {
 
     private fun shareTrip() {
         val r = ride ?: return
-        val origin = lastDriverPos ?: LatLng(r.depart.lat, r.depart.lng)
-        val dest = LatLng(r.arrivee.lat, r.arrivee.lng)
-        val url = "https://www.google.com/maps/dir/?api=1&origin=${origin.latitude},${origin.longitude}" +
-                "&destination=${dest.latitude},${dest.longitude}&travelmode=driving"
-        val text = "LadyDriver - suivez mon trajet en direct.\n$url"
-        val share = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, text)
-        }
-        startActivity(Intent.createChooser(share, "Partager mon trajet"))
+        TripShareUi.open(this, r.id)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val id = rideId ?: return
+        TripShareUi.handleContactResult(this, id, requestCode, data)
     }
 
     private fun updateMapMarkers(ride: Ride) {
@@ -364,12 +556,16 @@ class TrackingActivity : AppCompatActivity() {
                 MarkerOptions().position(pickup).title("Départ").anchor(0.5f, 1f)
                     .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_BLUE))
             )
+        } else {
+            pickupMarker?.position = pickup
         }
         if (destinationMarker == null) {
             destinationMarker = googleMap.addMarker(
                 MarkerOptions().position(destination).title("Destination").anchor(0.5f, 1f)
                     .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_RED))
             )
+        } else {
+            destinationMarker?.position = destination
         }
     }
 
@@ -421,8 +617,10 @@ class TrackingActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        rideObserverJob?.cancel()
         driverObserverJob?.cancel()
         routeJob?.cancel()
+        paymentObserverJob?.cancel()
         super.onDestroy()
     }
 }

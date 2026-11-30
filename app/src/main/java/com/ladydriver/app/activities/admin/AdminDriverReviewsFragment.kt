@@ -64,12 +64,19 @@ class AdminDriverReviewsFragment : Fragment() {
         inner class ViewHolder(v: View) : RecyclerView.ViewHolder(v) {
             private val tvStars: TextView = v.findViewById(R.id.tvStars)
             private val tvDate: TextView = v.findViewById(R.id.tvDate)
+            private val tvTags: TextView = v.findViewById(R.id.tvTags)
             private val tvComment: TextView = v.findViewById(R.id.tvComment)
 
             fun bind(review: Review) {
                 tvStars.text = "\u2605".repeat(review.note)
                 val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
                 tvDate.text = sdf.format(review.dateCreation.toDate())
+                if (review.tags.isNotBlank()) {
+                    tvTags.text = review.tags
+                    tvTags.visibility = View.VISIBLE
+                } else {
+                    tvTags.visibility = View.GONE
+                }
                 tvComment.text = review.commentaire
             }
         }

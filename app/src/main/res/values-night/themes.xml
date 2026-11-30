@@ -1,12 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="Base.Theme.LadyDriver" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">#1565C0</item>
-        <item name="colorPrimaryVariant">#1E88E5</item>
-        <item name="colorOnPrimary">@android:color/white</item>
-        <item name="colorSecondary">#1E88E5</item>
-        <item name="colorSecondaryVariant">#1565C0</item>
-        <item name="colorOnSecondary">@android:color/white</item>
-        <item name="android:statusBarColor">#1565C0</item>
+<resources>
+    <style name="AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/brand_primary</item>
+        <item name="colorOnPrimary">@color/brand_on_primary</item>
+        <item name="colorPrimaryContainer">@color/blue_bg</item>
+        <item name="colorOnPrimaryContainer">#BFDBFE</item>
+        <item name="colorSecondary">#4FC3F7</item>
+        <item name="colorSecondaryContainer">@color/blue_bg</item>
+        <item name="colorOnSecondaryContainer">#BFDBFE</item>
+        <item name="colorTertiary">@color/pink_accent</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/on_surface_secondary</item>
+        <item name="colorSurfaceVariant">@color/surface_alt</item>
+        <item name="colorOutline">@color/outline</item>
+        <item name="colorError">#F87171</item>
+
+        <item name="android:colorBackground">@color/surface_muted</item>
+        <item name="android:windowBackground">@color/surface_muted</item>
+        <item name="android:statusBarColor">@color/brand_primary_variant</item>
+        <item name="android:windowLightStatusBar">false</item>
+
+        <item name="android:textColorPrimary">@color/on_surface</item>
+        <item name="android:textColorSecondary">@color/on_surface_secondary</item>
+        <item name="android:textColorHint">@color/on_surface_muted</item>
+        <item name="colorControlNormal">@color/on_surface_secondary</item>
+        <item name="colorControlActivated">@color/brand_primary</item>
+        <item name="colorControlHighlight">#1AFFFFFF</item>
+
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:navigationBarColor">@color/surface</item>
+
+        <item name="materialButtonStyle">@style/Widget.LadyDriver.Button.Primary</item>
+        <item name="materialCardViewStyle">@style/Widget.LadyDriver.Card</item>
+        <item name="textInputStyle">@style/Widget.LadyDriver.Input.Outlined</item>
+        <item name="bottomSheetStyle">@style/Widget.LadyDriver.BottomSheet</item>
     </style>
 </resources>

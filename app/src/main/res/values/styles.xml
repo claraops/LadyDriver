@@ -1,27 +1,187 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <style name="AppTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="colorPrimary">#1E88E5</item>
-        <item name="colorPrimaryVariant">#1565C0</item>
-        <item name="colorOnPrimary">@android:color/white</item>
-        <item name="colorSecondary">#1E88E5</item>
-        <item name="colorSecondaryVariant">#1565C0</item>
-        <item name="colorOnSecondary">@android:color/white</item>
-        <item name="android:windowBackground">@android:color/white</item>
-        <item name="android:statusBarColor">#1E88E5</item>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- ==================================================================
+         THEME GÉNÉRALE (utilisée par le manifeste)
+         ================================================================== -->
+    <style name="AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/brand_primary</item>
+        <item name="colorOnPrimary">@color/brand_on_primary</item>
+        <item name="colorPrimaryContainer">@color/blue_bg</item>
+        <item name="colorOnPrimaryContainer">@color/blue_dark</item>
+        <item name="colorSecondary">@color/brand_primary</item>
+        <item name="colorSecondaryContainer">@color/blue_bg</item>
+        <item name="colorOnSecondaryContainer">@color/blue_dark</item>
+        <item name="colorTertiary">@color/pink_accent</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/on_surface_secondary</item>
+        <item name="colorSurfaceVariant">@color/surface_alt</item>
+        <item name="colorOutline">@color/outline</item>
+        <item name="colorError">@color/error</item>
+
+        <item name="android:colorBackground">@color/surface_muted</item>
+        <item name="android:windowBackground">@color/surface_muted</item>
+        <item name="android:statusBarColor">@color/brand_primary</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+
+        <item name="android:textColorPrimary">@color/on_surface</item>
+        <item name="android:textColorSecondary">@color/on_surface_secondary</item>
+        <item name="android:textColorHint">@color/on_surface_muted</item>
+        <item name="colorControlNormal">@color/on_surface_secondary</item>
+        <item name="colorControlActivated">@color/brand_primary</item>
+        <item name="colorControlHighlight">#1A1E88E5</item>
+
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+        <item name="android:navigationBarColor" tools:targetApi="21">@color/surface</item>
+
+        <!-- Morphologie globale : coins doux, contrôles 52dp -->
+        <item name="materialButtonStyle">@style/Widget.LadyDriver.Button.Primary</item>
+        <item name="materialCardViewStyle">@style/Widget.LadyDriver.Card</item>
+        <item name="textInputStyle">@style/Widget.LadyDriver.Input.Outlined</item>
+        <item name="bottomSheetStyle">@style/Widget.LadyDriver.BottomSheet</item>
     </style>
 
     <style name="SplashTheme" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowBackground">@drawable/bg_gradient_blue_cyan</item>
-        <item name="android:statusBarColor">#1E88E5</item>
+        <item name="android:statusBarColor">@color/brand_primary</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 
+    <!-- ==================================================================
+         TYPOGRAPHIE
+         ================================================================== -->
+    <style name="TextAppearance.LadyDriver.Hero" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:textSize">30sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.LadyDriver.Title" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.LadyDriver.Section" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.LadyDriver.Body" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="TextAppearance.LadyDriver.BodyStrong" parent="TextAppearance.LadyDriver.Body">
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.LadyDriver.BodyMuted" parent="TextAppearance.LadyDriver.Body">
+        <item name="android:textColor">@color/on_surface_secondary</item>
+    </style>
+
+    <style name="TextAppearance.LadyDriver.Caption" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textColor">@color/on_surface_secondary</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <!-- ==================================================================
+         BOUTONS
+         ================================================================== -->
+    <style name="Widget.LadyDriver.Button" parent="Widget.Material3.Button">
+        <item name="cornerRadius">@dimen/radius_md</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:minHeight">@dimen/control_height</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <style name="Widget.LadyDriver.Button.Primary" parent="Widget.LadyDriver.Button">
+        <item name="backgroundTint">@color/brand_primary</item>
+        <item name="android:textColor">@color/brand_on_primary</item>
+    </style>
+
+    <style name="Widget.LadyDriver.Button.Secondary" parent="Widget.LadyDriver.Button">
+        <item name="backgroundTint">@color/blue_bg</item>
+        <item name="android:textColor">@color/blue_dark</item>
+    </style>
+
+    <style name="Widget.LadyDriver.Button.Outline" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="cornerRadius">@dimen/radius_md</item>
+        <item name="strokeColor">@color/brand_primary</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="android:textColor">@color/blue_dark</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <style name="Widget.LadyDriver.Button.Danger" parent="Widget.LadyDriver.Button">
+        <item name="backgroundTint">@color/error</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="Widget.LadyDriver.Button.Success" parent="Widget.LadyDriver.Button">
+        <item name="backgroundTint">@color/success</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <!-- Compatibilité : ancien style pilule -->
+    <style name="Widget.AppTheme.Button.Pill" parent="Widget.MaterialComponents.Button">
+        <item name="cornerRadius">@dimen/radius_xl</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- ==================================================================
+         CARTES & PANNEAUX
+         ================================================================== -->
+    <style name="Widget.LadyDriver.Card" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardCornerRadius">@dimen/radius_lg</item>
+        <item name="cardElevation">@dimen/elevation_xs</item>
+        <item name="cardBackgroundColor">@color/surface</item>
+        <item name="strokeColor">@color/outline</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <style name="Widget.LadyDriver.Card.Flat" parent="Widget.MaterialComponents.CardView">
+        <item name="cardCornerRadius">@dimen/radius_lg</item>
+        <item name="cardElevation">@dimen/elevation_none</item>
+        <item name="cardBackgroundColor">@color/surface</item>
+        <item name="strokeColor">@color/outline</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <!-- Compatibilité conservée -->
+    <style name="CardStyle" parent="Widget.MaterialComponents.CardView">
+        <item name="cardCornerRadius">@dimen/radius_lg</item>
+        <item name="cardElevation">@dimen/elevation_sm</item>
+    </style>
+
+    <!-- ==================================================================
+         CHAMPS DE FORMULAIRE
+         ================================================================== -->
+    <style name="Widget.LadyDriver.Input.Outlined" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/brand_primary</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+
+    <!-- ==================================================================
+         DIVERS
+         ================================================================== -->
     <style name="Divider">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">1dp</item>
-        <item name="android:background">#E5E7EB</item>
-        <item name="android:layout_marginStart">16dp</item>
-        <item name="android:layout_marginEnd">16dp</item>
+        <item name="android:background">@color/outline</item>
+        <item name="android:layout_marginHorizontal">@dimen/space_md</item>
     </style>
 
     <style name="CircleImageView" parent="">
@@ -29,19 +189,25 @@
         <item name="cornerSize">50%</item>
     </style>
 
-    <style name="Widget.AppTheme.Button.Pill" parent="Widget.MaterialComponents.Button">
-        <item name="cornerRadius">28dp</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:textStyle">bold</item>
-    </style>
-
-    <style name="CardStyle" parent="Widget.MaterialComponents.CardView">
-        <item name="cardCornerRadius">20dp</item>
-        <item name="cardElevation">4dp</item>
-    </style>
-
     <style name="TabTextStyle" parent="TextAppearance.MaterialComponents.Body2">
         <item name="android:textSize">12sp</item>
         <item name="android:textAllCaps">false</item>
+    </style>
+
+    <style name="Widget.LadyDriver.Badge" parent="">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/blue_dark</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Widget.LadyDriver.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.LadyDriver.BottomSheet</item>
+    </style>
+
+    <style name="ShapeAppearance.LadyDriver.BottomSheet" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">@dimen/radius_lg</item>
+        <item name="cornerSizeTopRight">@dimen/radius_lg</item>
     </style>
 </resources>

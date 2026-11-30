@@ -8,6 +8,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.ladydriver.app.R
 import com.ladydriver.app.models.VehicleType
+import com.ladydriver.app.utils.Constants
 
 class VehicleAdapter(
     private val vehicles: List<VehicleType>,
@@ -44,7 +45,7 @@ class VehicleAdapter(
         fun bind(vehicle: VehicleType, isSelected: Boolean, distanceKm: Double) {
             name.text = vehicle.name
             val totalPrice = vehicle.basePrice + (distanceKm * vehicle.pricePerKm)
-            price.text = "${String.format("%.2f", totalPrice.coerceAtLeast(0.0))} €"
+            price.text = Constants.formatAmount(totalPrice.coerceAtLeast(0.0))
             time.text = "${vehicle.etaMinutes} min"
             icon.setImageResource(vehicle.iconRes)
             itemView.isSelected = isSelected

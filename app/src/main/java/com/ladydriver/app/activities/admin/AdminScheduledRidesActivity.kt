@@ -258,7 +258,7 @@ class AdminScheduledRidesActivity : AppCompatActivity() {
             holder.tvStatus.setBackgroundResource(bg)
             holder.tvPickup.text = ReverseGeocodingUtils.formatDisplayAddress(ride.depart.adresse, ride.depart.lat, ride.depart.lng)
             holder.tvDestination.text = ReverseGeocodingUtils.formatDisplayAddress(ride.arrivee.adresse, ride.arrivee.lat, ride.arrivee.lng)
-            holder.tvPrice.text = String.format(Locale.getDefault(), "%.2f €", (ride.prixFinal ?: ride.prixEstime).coerceAtLeast(0.0))
+            holder.tvPrice.text = Constants.formatAmount((ride.prixFinal ?: ride.prixEstime).coerceAtLeast(0.0))
             holder.tvDriver.text = "Chargement..."
 
             holder.itemView.post {

@@ -13,6 +13,7 @@ class DriverProposalAdapter(
     private val drivers: List<Driver>,
     private val pickupLat: Double?,
     private val pickupLng: Double?,
+    private val phones: Map<String, String> = emptyMap(),
     private val onSelected: (Driver) -> Unit
 ) : RecyclerView.Adapter<DriverProposalAdapter.DriverViewHolder>() {
 
@@ -43,11 +44,13 @@ class DriverProposalAdapter(
                 "Nouveau chauffeur"
             }
             val distance = distanceToPickup(driver)
-            meta.text = if (distance != null) {
+            val phone = phones[driver.userId].orEmpty()
+            val base = if (distance != null) {
                 "$rating · à ${String.format("%.1f", distance)} km"
             } else {
                 rating
             }
+            meta.text = if (phone.isNotBlank()) "$base\n☎ $phone" else base
             val distanceKm = distanceToPickup(driver)
             eta.text = if (distanceKm != null) {
                 val etaMin = (distanceKm * 2).toInt().coerceIn(1, 60)

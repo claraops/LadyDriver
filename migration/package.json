@@ -1,0 +1,16 @@
+{
+  "name": "ladydriver-migration",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Migration Firestore + Storage entre l'ancien et le nouveau projet Firebase",
+  "engines": {
+    "node": "18"
+  },
+  "scripts": {
+    "migrate:firestore": "node migrate-firestore.js",
+    "migrate:storage": "node migrate-storage.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.7.0"
+  }
+}

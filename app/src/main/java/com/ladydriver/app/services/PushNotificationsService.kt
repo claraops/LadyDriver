@@ -18,7 +18,8 @@ import com.ladydriver.app.activities.admin.AdminDashboardActivity
 import com.ladydriver.app.activities.driver.DriverMainActivity
 import com.ladydriver.app.activities.driver.DriverRideActivity
 import com.ladydriver.app.activities.passenger.PassengerMainActivity
-import com.ladydriver.app.activities.passenger.PassengerRideActivity
+import com.ladydriver.app.activities.rating.RatingActivity
+import com.ladydriver.app.activities.tracking.TrackingActivity
 import com.ladydriver.app.repository.FirebaseRepository
 import com.ladydriver.app.utils.Constants
 import kotlinx.coroutines.CoroutineScope
@@ -87,10 +88,11 @@ class PushNotificationsService : FirebaseMessagingService() {
         val prefs = getSharedPreferences(Constants.PREF_NAME, Context.MODE_PRIVATE)
         val role = prefs.getString(Constants.PREF_USER_ROLE, "")
         val isRide = type.startsWith("ride_") && rideId.isNotBlank()
-        return when (role) {
-            "driver" -> if (isRide) DriverRideActivity::class.java else DriverMainActivity::class.java
-            "admin" -> AdminDashboardActivity::class.java
-            else -> if (isRide) PassengerRideActivity::class.java else PassengerMainActivity::class.java
+        return when {
+            type == "ride_review" && role != "driver" && role != "admin" -> RatingActivity::class.java
+            role == "driver" -> if (isRide) DriverRideActivity::class.java else DriverMainActivity::class.java
+            role == "admin" -> AdminDashboardActivity::class.java
+            else -> if (isRide) TrackingActivity::class.java else PassengerMainActivity::class.java
         }
     }
 }

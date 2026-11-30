@@ -43,8 +43,8 @@ class PassengerRideActivity : AppCompatActivity() {
                 val r = ride.getOrNull()!!
                 binding.tvDepart.text = ReverseGeocodingUtils.formatDisplayAddress(r.depart.adresse, r.depart.lat, r.depart.lng)
                 binding.tvArrivee.text = ReverseGeocodingUtils.formatDisplayAddress(r.arrivee.adresse, r.arrivee.lat, r.arrivee.lng)
-                binding.tvPrice.text = String.format("%.2f €", (r.prixFinal ?: r.prixEstime).coerceAtLeast(0.0))
-                binding.tvStatus.text = when (r.statut) {
+                binding.tvPrice.text = Constants.formatAmount((r.prixFinal ?: r.prixEstime).coerceAtLeast(0.0))
+                val rideStatus = when (r.statut) {
                     Constants.RIDE_STATUS_WAITING -> "En attente de chauffeur"
                     Constants.RIDE_STATUS_ACCEPTED -> "Acceptée"
                     Constants.RIDE_STATUS_STARTED -> "En cours"
@@ -52,6 +52,15 @@ class PassengerRideActivity : AppCompatActivity() {
                     Constants.RIDE_STATUS_CANCELLED -> "Annulée"
                     else -> r.statut
                 }
+                val paymentStatus = when (r.paiementStatut) {
+                    Constants.PAYMENT_STATUS_AUTHORIZED -> " · paiement pré-autorisé"
+                    Constants.PAYMENT_STATUS_SUCCESS -> " · payé"
+                    Constants.PAYMENT_STATUS_RELEASED -> " · paiement libéré"
+                    Constants.PAYMENT_STATUS_FAILED -> " · paiement refusé"
+                    Constants.PAYMENT_STATUS_PENDING -> " · à payer en espèces"
+                    else -> ""
+                }
+                binding.tvStatus.text = rideStatus + paymentStatus
             } else {
                 Toast.makeText(this@PassengerRideActivity, "Erreur chargement", Toast.LENGTH_SHORT).show()
             }

@@ -149,11 +149,13 @@
                             android:layout_marginTop="2dp" />
 
                         <LinearLayout
+                            android:id="@+id/ratingRow"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:orientation="horizontal"
                             android:gravity="center_vertical"
-                            android:layout_marginTop="2dp">
+                            android:layout_marginTop="2dp"
+                            android:visibility="gone">
                             <ImageView android:layout_width="14dp" android:layout_height="14dp" android:src="@android:drawable/star_on" app:tint="#FBBF24" />
                             <TextView
                                 android:id="@+id/rating"
@@ -198,6 +200,50 @@
                             android:src="@android:drawable/ic_menu_send"
                             app:tint="#1E88E5" />
                     </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/vehicleCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="#F8FAFC"
+                android:padding="10dp"
+                android:layout_marginBottom="16dp">
+
+                <ImageView
+                    android:id="@+id/vehiclePhoto"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:src="@drawable/ic_car_blue"
+                    android:scaleType="centerCrop"
+                    android:layout_marginEnd="12dp" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/vehicleDetails"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Véhicule en cours de chargement"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:textColor="#111827" />
+
+                    <TextView
+                        android:id="@+id/vehiclePlate"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text=""
+                        android:textSize="12sp"
+                        android:textColor="#6B7280"
+                        android:layout_marginTop="2dp" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -258,15 +304,39 @@
                     android:orientation="vertical"
                     android:gravity="end">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Prix" android:textSize="12sp" android:textColor="#6B7280" />
-                    <TextView android:id="@+id/tvPrice" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0,00 €" android:textSize="20sp" android:textStyle="bold" android:textColor="#1E88E5" />
+                    <TextView android:id="@+id/tvPrice" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0 FCFA" android:textSize="20sp" android:textStyle="bold" android:textColor="#1E88E5" />
                 </LinearLayout>
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvPaymentStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:text="Paiement à choisir avant l'acceptation"
+                android:textColor="#6B7280"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/btnChoosePayment"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="10dp"
+                android:text="Choisir le paiement"
+                android:textAllCaps="false"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:textColor="@android:color/white"
+                android:backgroundTint="#1E88E5"
+                app:cornerRadius="24dp"
+                android:visibility="gone" />
 
             <Button
                 android:id="@+id/btnCancelRide"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="10dp"
                 android:text="Terminer la course"
                 android:textAllCaps="false"
                 android:textSize="16sp"

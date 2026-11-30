@@ -32,14 +32,14 @@ interface GeocodingApi {
     suspend fun reverseGeocode(
         @Query("latlng") latlng: String,
         @Query("language") language: String = "fr",
-        @Query("key") key: String = Constants.MAPS_API_KEY
+        @Query("key") key: String = Constants.MAPS_WEB_API_KEY
     ): GeocodeResponse
 
     @GET("maps/api/geocode/json")
     suspend fun forwardGeocode(
         @Query("address") address: String,
         @Query("language") language: String = "fr",
-        @Query("key") key: String = Constants.MAPS_API_KEY
+        @Query("key") key: String = Constants.MAPS_WEB_API_KEY
     ): GeocodeResponse
 }
 

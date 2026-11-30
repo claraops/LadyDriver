@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.ladydriver.app.databinding.ActivityPaymentSuccessBinding
+import com.ladydriver.app.utils.Constants
 
 class PaymentSuccessActivity : AppCompatActivity() {
 
@@ -17,16 +18,16 @@ class PaymentSuccessActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         val amount = intent.getDoubleExtra("amount", 0.0)
-        val method = intent.getStringExtra("method") ?: "Carte bancaire"
+        val method = intent.getStringExtra("method") ?: "Mobile Money"
         val isCash = intent.getBooleanExtra("is_cash", false)
         rideId = intent.getStringExtra("ride_id")
         driverId = intent.getStringExtra("driver_id")
 
-        binding.tvAmount.text = String.format("%.2f €", amount.coerceAtLeast(0.0))
+        binding.tvAmount.text = Constants.formatAmount(amount.coerceAtLeast(0.0))
         binding.tvMethod.text = when (method) {
-            "especes" -> "Espèces"
-            "carte" -> "Carte bancaire"
-            "portefeuille" -> "Portefeuille"
+            Constants.PAYMENT_METHOD_CASH -> "Espèces"
+            Constants.PAYMENT_METHOD_ORANGE -> "Orange Money"
+            Constants.PAYMENT_METHOD_MTN -> "MTN MoMo"
             else -> method
         }
 

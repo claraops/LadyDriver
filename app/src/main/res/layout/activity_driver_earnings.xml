@@ -55,7 +55,7 @@
                         android:id="@+id/tvBalance"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="0,00 €"
+                        android:text="0 FCFA"
                         android:textSize="40sp"
                         android:textStyle="bold"
                         android:textColor="@android:color/white"
@@ -106,7 +106,7 @@
                             android:id="@+id/tvTotalEarned"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="0,00 €"
+                            android:text="0 FCFA"
                             android:textSize="22sp"
                             android:textStyle="bold"
                             android:textColor="#1E88E5"
@@ -224,7 +224,7 @@
                             android:layout_width="0dp"
                             android:layout_weight="0.3"
                             android:layout_height="wrap_content"
-                            android:text="0,00 €"
+                            android:text="0 FCFA"
                             android:textSize="14sp"
                             android:textColor="#EF4444"
                             android:gravity="end" />
@@ -252,7 +252,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="0,00 €"
+                            android:text="0 FCFA"
                             android:textSize="14sp"
                             android:textStyle="bold"
                             android:textColor="#F59E0B" />
@@ -262,6 +262,7 @@
 
             <!-- Bouton retrait -->
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnWithdraw"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:text="Effectuer un retrait"

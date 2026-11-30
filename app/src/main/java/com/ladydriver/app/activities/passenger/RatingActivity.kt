@@ -13,6 +13,7 @@ import com.ladydriver.app.databinding.ActivityRatingBinding
 import com.ladydriver.app.models.Review
 import com.ladydriver.app.models.Ride
 import com.ladydriver.app.repository.FirebaseRepository
+import com.ladydriver.app.utils.Constants
 import kotlinx.coroutines.launch
 
 class RatingActivity : AppCompatActivity() {
@@ -64,8 +65,8 @@ class RatingActivity : AppCompatActivity() {
             if (rideResult.isSuccess) {
                 val ride = rideResult.getOrNull()!!
                 binding.rideInfo.text = String.format(
-                    "%.1f km · %d min · %.2f €",
-                    ride.distanceKm, ride.dureeEstimeeMinutes, (ride.prixFinal ?: ride.prixEstime).coerceAtLeast(0.0)
+                    "%.1f km · %d min · %s",
+                    ride.distanceKm, ride.dureeEstimeeMinutes, Constants.formatAmount((ride.prixFinal ?: ride.prixEstime).coerceAtLeast(0.0))
                 )
             }
         }

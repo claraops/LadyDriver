@@ -9,6 +9,7 @@ data class Review(
     var auteurId: String = "",
     var destinataireId: String = "",
     var note: Int = 5,
+    var tags: String = "",
     var commentaire: String = "",
     var dateCreation: Timestamp = Timestamp.now()
 ) : Serializable

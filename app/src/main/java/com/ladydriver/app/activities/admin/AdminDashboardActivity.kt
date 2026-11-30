@@ -22,6 +22,15 @@ class AdminDashboardActivity : AppCompatActivity() {
         binding = ActivityAdminDashboardBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        // Contrôle de sécurité côté UI : le vrai verrou reste les règles Firestore.
+        val role = getSharedPreferences(Constants.PREF_NAME, MODE_PRIVATE)
+            .getString(Constants.PREF_USER_ROLE, "")
+        if (repository.getCurrentUser() == null || role != "admin") {
+            startActivity(Intent(this, LoginActivity::class.java))
+            finish()
+            return
+        }
+
         loadStats()
         setupButtons()
     }
@@ -36,7 +45,7 @@ class AdminDashboardActivity : AppCompatActivity() {
             binding.tvUsers.text = "$users"
             binding.tvDrivers.text = "$drivers"
             binding.tvRides.text = "$rides"
-            binding.tvTotalRevenue.text = String.format("%.2f €", revenue)
+            binding.tvTotalRevenue.text = Constants.formatAmount(revenue)
 
             val scheduled = repository.getAllScheduledRides()
             binding.tvScheduledPlanned.text = scheduled.count { it.statut == Constants.RIDE_STATUS_SCHEDULED }.toString()
@@ -59,8 +68,12 @@ class AdminDashboardActivity : AppCompatActivity() {
             startActivity(Intent(this, AdminDriversActivity::class.java))
         }
 
+        // Documents = liste des chauffeurs à vérifier, puis documents du chauffeur
+        // sélectionné (hiérarchie chauffeur -> documents, pas liste plate).
         binding.btnManageDrivers.setOnClickListener {
-            startActivity(Intent(this, AdminDocumentsActivity::class.java))
+            val intent = Intent(this, AdminDriversActivity::class.java)
+            intent.putExtra("profile_filter", Constants.DRIVER_PROFILE_PENDING)
+            startActivity(intent)
         }
 
         binding.btnManageRides.setOnClickListener {

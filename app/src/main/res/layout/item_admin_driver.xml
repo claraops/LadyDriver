@@ -3,16 +3,19 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="4dp"
-    app:cardCornerRadius="8dp"
-    app:cardElevation="2dp"
-    app:cardBackgroundColor="@android:color/white">
+    android:layout_marginHorizontal="@dimen/space_sm"
+    android:layout_marginVertical="@dimen/space_xxs"
+    app:cardCornerRadius="@dimen/radius_md"
+    app:cardElevation="@dimen/elevation_none"
+    app:cardBackgroundColor="@color/surface"
+    app:strokeColor="@color/outline"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:padding="@dimen/space_md">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -22,8 +25,8 @@
 
             <TextView
                 android:id="@+id/tvInitials"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
                 android:background="@drawable/bg_circle_pink"
                 android:gravity="center"
                 android:textColor="@android:color/white"
@@ -35,7 +38,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical"
-                android:layout_marginStart="10dp">
+                android:layout_marginStart="@dimen/space_sm">
 
                 <TextView
                     android:id="@+id/tvName"
@@ -43,21 +46,19 @@
                     android:layout_height="wrap_content"
                     android:textSize="15sp"
                     android:textStyle="bold"
-                    android:textColor="#222222" />
+                    android:textColor="@color/on_surface" />
 
                 <TextView
                     android:id="@+id/tvEmail"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="12sp"
-                    android:textColor="#888888" />
+                    android:textAppearance="@style/TextAppearance.LadyDriver.Caption" />
 
                 <TextView
                     android:id="@+id/tvPhone"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="12sp"
-                    android:textColor="#888888" />
+                    android:textAppearance="@style/TextAppearance.LadyDriver.Caption" />
             </LinearLayout>
 
             <LinearLayout
@@ -72,25 +73,27 @@
                     android:layout_height="wrap_content"
                     android:textSize="11sp"
                     android:textStyle="bold"
-                    android:paddingHorizontal="8dp"
-                    android:paddingVertical="2dp" />
+                    android:paddingHorizontal="@dimen/space_xs"
+                    android:paddingVertical="3dp"
+                    android:background="@drawable/bg_badge_gray" />
 
                 <TextView
                     android:id="@+id/tvConnectionStatus"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textSize="11sp"
-                    android:paddingHorizontal="8dp"
-                    android:paddingVertical="2dp"
-                    android:layout_marginTop="2dp" />
+                    android:paddingHorizontal="@dimen/space_xs"
+                    android:paddingVertical="3dp"
+                    android:layout_marginTop="2dp"
+                    android:background="@drawable/bg_badge_gray" />
             </LinearLayout>
         </LinearLayout>
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="#EEEEEE"
-            android:layout_marginVertical="8dp" />
+            android:background="@color/outline"
+            android:layout_marginVertical="@dimen/space_sm" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -107,15 +110,14 @@
                     android:id="@+id/tvRating"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="14sp"
+                    android:textSize="16sp"
                     android:textStyle="bold"
-                    android:textColor="#F59E0B" />
+                    android:textColor="@color/warning" />
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Note"
-                    android:textSize="10sp"
-                    android:textColor="#999999" />
+                    android:textAppearance="@style/TextAppearance.LadyDriver.Caption" />
             </LinearLayout>
 
             <LinearLayout
@@ -128,15 +130,14 @@
                     android:id="@+id/tvRidesCount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="14sp"
+                    android:textSize="16sp"
                     android:textStyle="bold"
-                    android:textColor="#333333" />
+                    android:textColor="@color/on_surface" />
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Courses"
-                    android:textSize="10sp"
-                    android:textColor="#999999" />
+                    android:textAppearance="@style/TextAppearance.LadyDriver.Caption" />
             </LinearLayout>
 
             <LinearLayout
@@ -149,18 +150,15 @@
                     android:id="@+id/tvBalance"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="14sp"
+                    android:textSize="16sp"
                     android:textStyle="bold"
-                    android:textColor="#10B981" />
+                    android:textColor="@color/success" />
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Solde"
-                    android:textSize="10sp"
-                    android:textColor="#999999" />
+                    android:textAppearance="@style/TextAppearance.LadyDriver.Caption" />
             </LinearLayout>
         </LinearLayout>
-
     </LinearLayout>
-
 </com.google.android.material.card.MaterialCardView>

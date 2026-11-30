@@ -12,6 +12,7 @@ import com.ladydriver.app.databinding.ActivityAdminDriversBinding
 import com.ladydriver.app.models.Driver
 import com.ladydriver.app.models.User
 import com.ladydriver.app.repository.FirebaseRepository
+import com.ladydriver.app.utils.Constants
 import kotlinx.coroutines.launch
 
 class AdminDriversActivity : AppCompatActivity() {
@@ -45,6 +46,13 @@ class AdminDriversActivity : AppCompatActivity() {
     private fun setupFilters() {
         val filters = listOf("Tous", "En attente", "Valides", "Rejetes", "Suspendus", "Docs demandes")
         binding.spinnerFilter.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, filters)
+        when (intent.getStringExtra("profile_filter")) {
+            Constants.DRIVER_PROFILE_PENDING -> binding.spinnerFilter.setSelection(1)
+            Constants.DRIVER_PROFILE_VALIDATED -> binding.spinnerFilter.setSelection(2)
+            Constants.DRIVER_PROFILE_REJECTED -> binding.spinnerFilter.setSelection(3)
+            Constants.DRIVER_PROFILE_SUSPENDED -> binding.spinnerFilter.setSelection(4)
+            Constants.DRIVER_PROFILE_DOCS_REQUESTED -> binding.spinnerFilter.setSelection(5)
+        }
         binding.spinnerFilter.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
                 filterDrivers(filters[position])

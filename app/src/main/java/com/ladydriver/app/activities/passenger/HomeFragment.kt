@@ -299,7 +299,7 @@ class HomeFragment : Fragment() {
         val duration = routeInfo?.durationMinutes ?: (distance * 2).toInt().coerceAtLeast(2)
         val price = repository.calculatePrice(distance, duration)
         val base = if (selectedDriver != null) "Demander à ${selectedDriver!!.nomComplet.ifBlank { "ce chauffeur" }}" else "Demander SafeRide"
-        binding.btnConfirmRide.text = "$base - ${String.format("%.2f", price)} €"
+        binding.btnConfirmRide.text = "$base - ${Constants.formatAmount(price)}"
     }
 
     // ========== DERNIERES DESTINATIONS ==========
@@ -592,13 +592,20 @@ class HomeFragment : Fragment() {
             binding.tvNoDrivers.visibility = View.GONE
             binding.recyclerDrivers.visibility = View.VISIBLE
             binding.recyclerDrivers.layoutManager = LinearLayoutManager(requireContext())
-            binding.recyclerDrivers.adapter = DriverProposalAdapter(
-                availableDrivers,
-                pickupLocation?.lat,
-                pickupLocation?.lng
-            ) { driver ->
-                selectedDriver = driver
-                updatePrice()
+            // Téléphones et notes lus dans Firestore (users + drivers), jamais codés en dur.
+            lifecycleScope.launch {
+                val phones = availableDrivers.associate { driver ->
+                    driver.userId to (repository.getUserData(driver.userId).getOrNull()?.telephone.orEmpty())
+                }
+                binding.recyclerDrivers.adapter = DriverProposalAdapter(
+                    availableDrivers,
+                    pickupLocation?.lat,
+                    pickupLocation?.lng,
+                    phones
+                ) { driver ->
+                    selectedDriver = driver
+                    updatePrice()
+                }
             }
         }
     }

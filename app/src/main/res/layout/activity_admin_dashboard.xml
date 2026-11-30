@@ -4,15 +4,16 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F3F4F6">
+    android:background="@color/surface_muted">
 
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="@color/blue_primary"
+        android:background="@drawable/gradient_blue_header"
         app:title="SafeRide Admin"
-        app:titleTextColor="@android:color/white" />
+        app:titleTextColor="@android:color/white"
+        app:titleTextAppearance="@style/TextAppearance.LadyDriver.Title" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -23,39 +24,102 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="@dimen/screen_margin">
 
+            <!-- Héros : bienvenue + revenus totaux -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardCornerRadius="@dimen/radius_lg"
+                app:cardElevation="@dimen/elevation_xs"
+                app:cardBackgroundColor="@color/brand_primary">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/gradient_blue_header"
+                    android:padding="@dimen/space_lg">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Tableau de bord"
+                        android:textSize="22sp"
+                        android:textStyle="bold"
+                        android:textColor="@android:color/white" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Vue d'ensemble de votre activité"
+                        android:textSize="13sp"
+                        android:textColor="#DBEAFE"
+                        android:layout_marginTop="@dimen/space_xxs" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="#33FFFFFF"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:layout_marginBottom="@dimen/space_md" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Revenus totaux"
+                        android:textSize="13sp"
+                        android:textColor="#DBEAFE" />
+
+                    <TextView
+                        android:id="@+id/tvTotalRevenue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="0 FCFA"
+                        android:textSize="34sp"
+                        android:textStyle="bold"
+                        android:textColor="@android:color/white"
+                        android:layout_marginTop="@dimen/space_xxs" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- KPI -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Tableau de bord"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:textColor="#1F2937"
-                android:layout_marginStart="4dp"
-                android:layout_marginBottom="12dp" />
+                android:text="Indicateurs clés"
+                android:textAppearance="@style/TextAppearance.LadyDriver.Section"
+                android:layout_marginTop="@dimen/space_lg"
+                android:layout_marginBottom="@dimen/space_sm" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:weightSum="3">
+                android:weightSum="2">
 
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginEnd="6dp"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="4dp"
-                    app:cardBackgroundColor="@android:color/white">
+                    app:cardCornerRadius="@dimen/radius_md"
+                    app:cardElevation="@dimen/elevation_xs"
+                    app:cardBackgroundColor="@color/surface">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="16dp"
-                        android:gravity="center">
+                        android:padding="@dimen/space_md">
+
+                        <ImageView
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:src="@drawable/ic_person"
+                            app:tint="@color/brand_primary"
+                            android:background="@drawable/bg_icon_light_blue"
+                            android:padding="10dp" />
 
                         <TextView
                             android:id="@+id/tvUsers"
@@ -64,15 +128,14 @@
                             android:text="0"
                             android:textSize="28sp"
                             android:textStyle="bold"
-                            android:textColor="#1E88E5" />
+                            android:textColor="@color/on_surface"
+                            android:layout_marginTop="@dimen/space_sm" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Utilisateurs"
-                            android:textSize="11sp"
-                            android:textColor="#6B7280"
-                            android:layout_marginTop="4dp" />
+                            android:textAppearance="@style/TextAppearance.LadyDriver.Caption" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -80,17 +143,24 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginHorizontal="3dp"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="4dp"
-                    app:cardBackgroundColor="@android:color/white">
+                    android:layout_marginStart="6dp"
+                    app:cardCornerRadius="@dimen/radius_md"
+                    app:cardElevation="@dimen/elevation_xs"
+                    app:cardBackgroundColor="@color/surface">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="16dp"
-                        android:gravity="center">
+                        android:padding="@dimen/space_md">
+
+                        <ImageView
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:src="@drawable/ic_car_blue"
+                            app:tint="@color/success"
+                            android:background="@drawable/circle_blue_light"
+                            android:padding="8dp" />
 
                         <TextView
                             android:id="@+id/tvDrivers"
@@ -99,33 +169,47 @@
                             android:text="0"
                             android:textSize="28sp"
                             android:textStyle="bold"
-                            android:textColor="#10B981" />
+                            android:textColor="@color/on_surface"
+                            android:layout_marginTop="@dimen/space_sm" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Chauffeurs"
-                            android:textSize="11sp"
-                            android:textColor="#6B7280"
-                            android:layout_marginTop="4dp" />
+                            android:textAppearance="@style/TextAppearance.LadyDriver.Caption" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal"
+                android:weightSum="2">
 
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginStart="6dp"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="4dp"
-                    app:cardBackgroundColor="@android:color/white">
+                    android:layout_marginEnd="6dp"
+                    app:cardCornerRadius="@dimen/radius_md"
+                    app:cardElevation="@dimen/elevation_xs"
+                    app:cardBackgroundColor="@color/surface">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="16dp"
-                        android:gravity="center">
+                        android:padding="@dimen/space_md">
+
+                        <ImageView
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:src="@drawable/ic_history"
+                            app:tint="@color/success"
+                            android:background="@drawable/circle_blue_light"
+                            android:padding="8dp" />
 
                         <TextView
                             android:id="@+id/tvRides"
@@ -134,128 +218,14 @@
                             android:text="0"
                             android:textSize="28sp"
                             android:textStyle="bold"
-                            android:textColor="#10B981" />
+                            android:textColor="@color/on_surface"
+                            android:layout_marginTop="@dimen/space_sm" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Courses"
-                            android:textSize="11sp"
-                            android:textColor="#6B7280"
-                            android:layout_marginTop="4dp" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-            </LinearLayout>
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="4dp"
-                app:cardBackgroundColor="@android:color/white">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="20dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Revenus totaux"
-                        android:textSize="14sp"
-                        android:textColor="#6B7280" />
-
-                    <TextView
-                        android:id="@+id/tvTotalRevenue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="0,00 €"
-                        android:textSize="32sp"
-                        android:textStyle="bold"
-                        android:textColor="#1E88E5"
-                        android:layout_marginTop="4dp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="horizontal"
-                android:weightSum="3">
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="6dp"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="4dp"
-                    app:cardBackgroundColor="@android:color/white">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp"
-                        android:gravity="center">
-
-                        <TextView
-                            android:id="@+id/tvScheduledPlanned"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="0"
-                            android:textSize="28sp"
-                            android:textStyle="bold"
-                            android:textColor="#10B981" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Missions programmées"
-                            android:textSize="11sp"
-                            android:textColor="#6B7280"
-                            android:gravity="center"
-                            android:layout_marginTop="4dp" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginHorizontal="3dp"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="4dp"
-                    app:cardBackgroundColor="@android:color/white">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp"
-                        android:gravity="center">
-
-                        <TextView
-                            android:id="@+id/tvScheduledActive"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="0"
-                            android:textSize="28sp"
-                            android:textStyle="bold"
-                            android:textColor="#F59E0B" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="En cours / assignées"
-                            android:textSize="11sp"
-                            android:textColor="#6B7280"
-                            android:gravity="center"
-                            android:layout_marginTop="4dp" />
+                            android:textAppearance="@style/TextAppearance.LadyDriver.Caption" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -264,16 +234,113 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginStart="6dp"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="4dp"
-                    app:cardBackgroundColor="@android:color/white">
+                    app:cardCornerRadius="@dimen/radius_md"
+                    app:cardElevation="@dimen/elevation_xs"
+                    app:cardBackgroundColor="@color/surface">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="16dp"
-                        android:gravity="center">
+                        android:padding="@dimen/space_md">
+
+                        <ImageView
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:src="@drawable/ic_wallet"
+                            app:tint="@color/warning"
+                            android:background="@drawable/bg_badge_amber"
+                            android:padding="8dp" />
+
+                        <TextView
+                            android:id="@+id/tvScheduledPlanned"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="0"
+                            android:textSize="28sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/on_surface"
+                            android:layout_marginTop="@dimen/space_sm" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Missions programmées"
+                            android:textAppearance="@style/TextAppearance.LadyDriver.Caption" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal"
+                android:weightSum="2">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    app:cardCornerRadius="@dimen/radius_md"
+                    app:cardElevation="@dimen/elevation_xs"
+                    app:cardBackgroundColor="@color/surface">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/space_md">
+
+                        <ImageView
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:src="@drawable/ic_car_berline"
+                            app:tint="@color/brand_primary"
+                            android:background="@drawable/bg_icon_light_blue"
+                            android:padding="8dp" />
+
+                        <TextView
+                            android:id="@+id/tvScheduledActive"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="0"
+                            android:textSize="28sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/on_surface"
+                            android:layout_marginTop="@dimen/space_sm" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="En cours / assignées"
+                            android:textAppearance="@style/TextAppearance.LadyDriver.Caption" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    app:cardCornerRadius="@dimen/radius_md"
+                    app:cardElevation="@dimen/elevation_xs"
+                    app:cardBackgroundColor="@color/surface">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/space_md">
+
+                        <ImageView
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:src="@drawable/ic_pickup"
+                            app:tint="@color/pink_accent"
+                            android:background="@drawable/bg_circle_pink"
+                            android:padding="9dp" />
 
                         <TextView
                             android:id="@+id/tvOnlineDrivers"
@@ -282,147 +349,159 @@
                             android:text="0"
                             android:textSize="28sp"
                             android:textStyle="bold"
-                            android:textColor="#8B5CF6" />
+                            android:textColor="@color/on_surface"
+                            android:layout_marginTop="@dimen/space_sm" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Chauffeurs en ligne"
-                            android:textSize="11sp"
-                            android:textColor="#6B7280"
-                            android:gravity="center"
-                            android:layout_marginTop="4dp" />
+                            android:textAppearance="@style/TextAppearance.LadyDriver.Caption" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
+            <!-- Actions rapides -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Actions"
-                android:textSize="17sp"
-                android:textStyle="bold"
-                android:textColor="#1F2937"
-                android:layout_marginStart="4dp"
-                android:layout_marginTop="24dp"
-                android:layout_marginBottom="8dp" />
+                android:text="Actions rapides"
+                android:textAppearance="@style/TextAppearance.LadyDriver.Section"
+                android:layout_marginTop="@dimen/space_xl"
+                android:layout_marginBottom="@dimen/space_sm" />
 
-            <Button
-                android:id="@+id/btnManageUsers"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="4dp"
-                android:text="Gerer les utilisateurs"
-                android:textColor="@android:color/white"
-                android:backgroundTint="#1E88E5"
-                app:cornerRadius="28dp"
-                android:textAllCaps="false"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:weightSum="2">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnManageDriversList"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnManageUsers"
+                    style="@style/Widget.LadyDriver.Button.Primary"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="56dp"
+                    android:layout_marginEnd="6dp"
+                    android:text="Utilisateurs"
+                    app:icon="@drawable/ic_person"
+                    app:iconGravity="textStart"
+                    app:iconTint="@color/white" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnManageDriversList"
+                    style="@style/Widget.LadyDriver.Button.Success"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="56dp"
+                    android:layout_marginStart="6dp"
+                    android:text="Chauffeurs"
+                    app:icon="@drawable/ic_car_blue"
+                    app:iconGravity="textStart"
+                    app:iconTint="@color/white" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="Gerer les chauffeurs"
-                android:textColor="@android:color/white"
-                android:backgroundTint="#10B981"
-                app:cornerRadius="28dp"
-                android:textAllCaps="false"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:orientation="horizontal"
+                android:weightSum="2">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnManageDrivers"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="12dp"
-                android:text="Valider les documents chauffeurs"
-                android:textColor="#1E88E5"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                app:strokeColor="#1E88E5"
-                app:cornerRadius="28dp"
-                android:textAllCaps="false"
-                android:textSize="14sp" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnManageDrivers"
+                    style="@style/Widget.LadyDriver.Button.Outline"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="56dp"
+                    android:layout_marginEnd="6dp"
+                    android:text="Documents"
+                    app:icon="@drawable/ic_card"
+                    app:iconGravity="textStart" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnManageRides"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="12dp"
-                android:text="Voir les courses"
-                android:textColor="#1E88E5"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                app:strokeColor="#1E88E5"
-                app:cornerRadius="28dp"
-                android:textAllCaps="false"
-                android:textSize="14sp" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnManageRides"
+                    style="@style/Widget.LadyDriver.Button.Outline"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="56dp"
+                    android:layout_marginStart="6dp"
+                    android:text="Courses"
+                    app:icon="@drawable/ic_history"
+                    app:iconGravity="textStart" />
+            </LinearLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnManageScheduled"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="Gérer les planifications"
-                android:textColor="@android:color/white"
-                android:backgroundTint="#10B981"
-                app:cornerRadius="28dp"
-                android:textAllCaps="false"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:orientation="horizontal"
+                android:weightSum="2">
 
-            <Button
-                android:id="@+id/btnManagePayments"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="12dp"
-                android:text="Gérer la paie"
-                android:textColor="#1E88E5"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                app:strokeColor="#1E88E5"
-                app:cornerRadius="28dp"
-                android:textAllCaps="false"
-                android:textSize="14sp" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnManageScheduled"
+                    style="@style/Widget.LadyDriver.Button.Success"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="56dp"
+                    android:layout_marginEnd="6dp"
+                    android:text="Planifications"
+                    app:icon="@drawable/ic_destination"
+                    app:iconGravity="textStart"
+                    app:iconTint="@color/white" />
 
-            <Button
-                android:id="@+id/btnSearch"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="12dp"
-                android:text="Recherche"
-                android:textColor="#1E88E5"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                app:strokeColor="#1E88E5"
-                app:cornerRadius="28dp"
-                android:textAllCaps="false"
-                android:textSize="14sp" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnManagePayments"
+                    style="@style/Widget.LadyDriver.Button.Outline"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="56dp"
+                    android:layout_marginStart="6dp"
+                    android:text="Gérer la paie"
+                    app:icon="@drawable/ic_wallet"
+                    app:iconGravity="textStart" />
+            </LinearLayout>
 
-            <Button
-                android:id="@+id/btnManageSupport"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="Gérer les réclamations"
-                android:textColor="@android:color/white"
-                android:backgroundTint="#8B5CF6"
-                app:cornerRadius="28dp"
-                android:textAllCaps="false"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:orientation="horizontal"
+                android:weightSum="2">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSearch"
+                    style="@style/Widget.LadyDriver.Button.Outline"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="56dp"
+                    android:layout_marginEnd="6dp"
+                    android:text="Recherche"
+                    app:icon="@drawable/ic_search"
+                    app:iconGravity="textStart" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnManageSupport"
+                    style="@style/Widget.LadyDriver.Button.Outline"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="56dp"
+                    android:layout_marginStart="6dp"
+                    android:text="Réclamations"
+                    android:textColor="@color/pink_accent"
+                    app:icon="@drawable/ic_email"
+                    app:iconGravity="textStart"
+                    app:iconTint="@color/pink_accent"
+                    app:strokeColor="@color/pink_accent" />
+            </LinearLayout>
 
             <Button
                 android:id="@+id/btnLogout"
+                style="@style/Widget.LadyDriver.Button.Danger"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
-                android:layout_marginTop="24dp"
-                android:text="Déconnexion"
-                android:textColor="@android:color/white"
-                android:backgroundTint="#EF4444"
-                app:cornerRadius="28dp"
-                android:textAllCaps="false"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="@dimen/space_xl"
+                android:text="Déconnexion" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

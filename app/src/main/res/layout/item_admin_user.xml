@@ -3,17 +3,19 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="12dp"
-    android:layout_marginVertical="6dp"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="2dp"
-    app:cardBackgroundColor="@android:color/white">
+    android:layout_marginHorizontal="@dimen/space_sm"
+    android:layout_marginVertical="@dimen/space_xs"
+    app:cardCornerRadius="@dimen/radius_md"
+    app:cardElevation="@dimen/elevation_none"
+    app:cardBackgroundColor="@color/surface"
+    app:strokeColor="@color/outline"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:padding="16dp"
+        android:padding="@dimen/space_md"
         android:gravity="center_vertical">
 
         <TextView
@@ -23,15 +25,16 @@
             android:text="U"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="@android:color/white"
+            android:textColor="@color/blue_dark"
             android:gravity="center"
-            android:background="@color/blue_primary" />
+            android:background="@drawable/bg_icon_light_blue"
+            android:backgroundTint="@color/blue_bg" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_weight="1"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="@dimen/space_sm"
             android:orientation="vertical">
 
             <TextView
@@ -41,15 +44,14 @@
                 android:text="Nom"
                 android:textSize="15sp"
                 android:textStyle="bold"
-                android:textColor="#111827" />
+                android:textColor="@color/on_surface" />
 
             <TextView
                 android:id="@+id/tvEmail"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="email"
-                android:textSize="12sp"
-                android:textColor="#6B7280"
+                android:textAppearance="@style/TextAppearance.LadyDriver.Caption"
                 android:layout_marginTop="2dp" />
 
             <TextView
@@ -58,8 +60,12 @@
                 android:layout_height="wrap_content"
                 android:text="role"
                 android:textSize="11sp"
-                android:textColor="#1E88E5"
-                android:layout_marginTop="2dp" />
+                android:textStyle="bold"
+                android:textColor="@color/brand_primary"
+                android:layout_marginTop="2dp"
+                android:background="@drawable/bg_icon_light_blue"
+                android:paddingHorizontal="@dimen/space_xs"
+                android:paddingVertical="2dp" />
         </LinearLayout>
 
         <LinearLayout
@@ -74,11 +80,25 @@
                 android:text="Vérifier"
                 android:textAllCaps="false"
                 android:textSize="11sp"
-                android:textColor="#1E88E5"
+                android:textColor="@color/blue_dark"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                app:strokeColor="#1E88E5"
-                app:cornerRadius="18dp"
-                android:paddingHorizontal="12dp" />
+                app:strokeColor="@color/brand_primary"
+                app:cornerRadius="@dimen/radius_md"
+                android:paddingHorizontal="@dimen/space_sm" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnToggleStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:text="Bloquer"
+                android:textAllCaps="false"
+                android:textSize="11sp"
+                android:textColor="@color/blue_dark"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                app:strokeColor="@color/blue_dark"
+                app:cornerRadius="@dimen/radius_md"
+                android:paddingHorizontal="@dimen/space_sm"
+                android:layout_marginStart="@dimen/space_xs" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDelete"
@@ -87,12 +107,12 @@
                 android:text="Supprimer"
                 android:textAllCaps="false"
                 android:textSize="11sp"
-                android:textColor="#EF4444"
+                android:textColor="@color/error"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                app:strokeColor="#EF4444"
-                app:cornerRadius="18dp"
-                android:paddingHorizontal="12dp"
-                android:layout_marginStart="6dp" />
+                app:strokeColor="@color/error"
+                app:cornerRadius="@dimen/radius_md"
+                android:paddingHorizontal="@dimen/space_sm"
+                android:layout_marginStart="@dimen/space_xs" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

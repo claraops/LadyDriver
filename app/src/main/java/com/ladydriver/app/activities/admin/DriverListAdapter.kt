@@ -58,7 +58,7 @@ class DriverListAdapter(
             tvPhone.text = user.telephone
             tvRating.text = String.format("%.1f", driver.noteMoyenne)
             tvRidesCount.text = "${driver.nombreCourses}"
-            tvBalance.text = String.format("%.2f €", balance.coerceAtLeast(0.0f))
+            tvBalance.text = Constants.formatAmount(balance.toDouble().coerceAtLeast(0.0))
 
             tvProfileStatus.text = getProfileStatusLabel(driver.statutProfil)
             tvProfileStatus.setTextColor(getProfileStatusColor(driver.statutProfil))

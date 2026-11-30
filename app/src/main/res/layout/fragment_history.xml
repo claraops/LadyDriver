@@ -11,16 +11,38 @@
         android:background="@drawable/gradient_blue_header"
         android:paddingTop="48dp"
         android:paddingBottom="20dp"
-        android:paddingHorizontal="20dp">
+        android:paddingHorizontal="20dp"
+        android:orientation="vertical">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Historique"
-            android:textSize="20sp"
+            android:text="Mes trajets"
+            android:textSize="22sp"
             android:textStyle="bold"
             android:textColor="@android:color/white" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Retrouvez vos courses terminées et leurs détails"
+            android:textSize="12sp"
+            android:textColor="#E0F2FE" />
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:padding="32dp"
+        android:text="Aucun trajet pour le moment.\nVos courses terminées apparaîtront ici."
+        android:textAlignment="center"
+        android:textSize="14sp"
+        android:textColor="@color/on_surface_muted"
+        android:visibility="gone" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerView"

@@ -145,7 +145,7 @@ class AdminDriverPayrollFragment : Fragment() {
                 tvPayrollStatus.text = statusText
                 tvPayrollStatus.setTextColor(statusColor)
                 tvRidesCount.text = "${payroll.nombreCourses}"
-                tvAmount.text = String.format("%.2f €", payroll.montantNet.coerceAtLeast(0.0))
+                tvAmount.text = Constants.formatAmount(payroll.montantNet.coerceAtLeast(0.0))
                 tvGeneratedDate.text = "Generee le ${sdf.format(payroll.dateGeneration.toDate())}"
 
                 if (payroll.dateEnvoi != null) {

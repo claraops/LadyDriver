@@ -42,7 +42,7 @@ data class RoutesResponse(val routes: List<RoutesRoute>?)
 interface RoutesApi {
     @POST("directions/v2:computeRoutes")
     suspend fun computeRoutes(
-        @Header("X-Goog-Api-Key") key: String = Constants.MAPS_API_KEY,
+        @Header("X-Goog-Api-Key") key: String = Constants.MAPS_WEB_API_KEY,
         @Header("X-Goog-FieldMask") fieldMask: String,
         @Body body: RoutesRequest
     ): RoutesResponse

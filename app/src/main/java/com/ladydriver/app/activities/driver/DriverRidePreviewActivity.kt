@@ -22,6 +22,7 @@ import com.ladydriver.app.R
 import com.ladydriver.app.databinding.ActivityDriverRidePreviewBinding
 import com.ladydriver.app.models.Ride
 import com.ladydriver.app.repository.FirebaseRepository
+import com.ladydriver.app.utils.Constants
 import com.ladydriver.app.utils.ReverseGeocodingUtils
 import com.ladydriver.app.utils.RouteUtils
 import kotlinx.coroutines.Job
@@ -79,7 +80,7 @@ class DriverRidePreviewActivity : AppCompatActivity() {
                 ride = r
                 binding.tvPickup.text = ReverseGeocodingUtils.formatDisplayAddress(r.depart.adresse, r.depart.lat, r.depart.lng)
                 binding.tvDestination.text = ReverseGeocodingUtils.formatDisplayAddress(r.arrivee.adresse, r.arrivee.lat, r.arrivee.lng)
-                binding.tvPrice.text = String.format("%.2f €", r.prixEstime.coerceAtLeast(0.0))
+                binding.tvPrice.text = Constants.formatAmount(r.prixEstime.coerceAtLeast(0.0))
                 if (ReverseGeocodingUtils.needsResolution(r.depart.adresse) || ReverseGeocodingUtils.needsResolution(r.arrivee.adresse)) {
                     lifecycleScope.launch {
                         binding.tvPickup.text = ReverseGeocodingUtils.resolveDisplayAddress(this@DriverRidePreviewActivity, r.depart.adresse, r.depart.lat, r.depart.lng)
@@ -147,9 +148,11 @@ class DriverRidePreviewActivity : AppCompatActivity() {
             lifecycleScope.launch {
                 val result = repository.acceptRide(rideId!!, currentDriver)
                 if (result.isSuccess) {
+                    // On garde la pile de navigation du chauffeur : CLEAR_TASK
+                    // relançait l'activité dans une tâche séparée et donnait
+                    // l'impression que l'application se fermait après acceptation.
                     startActivity(Intent(this@DriverRidePreviewActivity, DriverRideActivity::class.java).apply {
                         putExtra("ride_id", rideId)
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                     })
                     finish()
                 } else {

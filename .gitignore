@@ -13,3 +13,14 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Migration Firebase : clés de service (ne JAMAIS committer)
+/migration/keys/
+/migration/node_modules/
+/functions/node_modules/
+
+# Cache Firebase CLI et fichiers de crash/build locaux
+/.firebase/
+/build-fix.log
+/hs_err_pid*.log
+/replay_pid*.log

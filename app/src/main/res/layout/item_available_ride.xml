@@ -37,6 +37,15 @@
                 android:textColor="#1F2937" />
         </LinearLayout>
 
+        <TextView
+            android:id="@+id/tvProximity"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="18dp"
+            android:text="— de vous"
+            android:textColor="#1E88E5"
+            android:textSize="12sp" />
+
         <View
             android:layout_width="2dp"
             android:layout_height="20dp"
@@ -138,7 +147,7 @@
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
-                android:text="0,00 €"
+                android:text="0 FCFA"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:textColor="#1E88E5" />

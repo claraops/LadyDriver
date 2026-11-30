@@ -109,7 +109,5 @@ dependencies {
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
     implementation("com.squareup.retrofit2:converter-gson:2.9.0")
     implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
-
-    // Stripe PaymentSheet (v20.x : compatible compileSdk 35 / Kotlin 1.9)
-    implementation("com.stripe:stripe-android:20.30.2")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 }
