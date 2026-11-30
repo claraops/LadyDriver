@@ -7,7 +7,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.ladydriver.app.activities.auth.LoginActivity
-import com.ladydriver.app.activities.passenger.PassengerHistoryActivity
 import com.ladydriver.app.databinding.ActivityDriverProfileBinding
 import com.ladydriver.app.repository.FirebaseRepository
 import com.ladydriver.app.utils.Constants
@@ -63,7 +62,7 @@ class DriverProfileActivity : AppCompatActivity() {
         }
 
         binding.layoutHistory.setOnClickListener {
-            startActivity(Intent(this, PassengerHistoryActivity::class.java))
+            startActivity(Intent(this, DriverHistoryActivity::class.java))
         }
 
         binding.layoutSettings.setOnClickListener {

@@ -11,6 +11,7 @@ import com.google.firebase.auth.FirebaseUser
 import com.ladydriver.app.activities.admin.AdminDashboardActivity
 import com.ladydriver.app.activities.driver.DriverMainActivity
 import com.ladydriver.app.activities.passenger.PassengerMainActivity
+import com.ladydriver.app.activities.welcome.WelcomeActivity
 import com.ladydriver.app.databinding.ActivityLoginBinding
 import com.ladydriver.app.models.User
 import com.ladydriver.app.repository.FirebaseRepository
@@ -139,6 +140,36 @@ class LoginActivity : AppCompatActivity() {
         if (userResult.isSuccess) {
             val user: User = userResult.getOrNull() ?: return
             val role = user.role
+
+            // Un client ne peut pas se connecter depuis l'espace chauffeur, et
+            // inversement. Le rôle affiché sur la page de connexion est donc
+            // vérifié avant d'ouvrir la session.
+            val expectedRole = when (selectedRole) {
+                "driver" -> "driver"
+                "passenger" -> "passenger"
+                else -> role
+            }
+            if (role != expectedRole) {
+                repository.logout()
+                getSharedPreferences(Constants.PREF_NAME, MODE_PRIVATE).edit().clear().apply()
+                binding.btnLogin.isEnabled = true
+                binding.progressBar.visibility = android.view.View.GONE
+                val espace = when (role) {
+                    "driver" -> "chauffeur"
+                    "admin" -> "administrateur"
+                    else -> "client"
+                }
+                Toast.makeText(
+                    this@LoginActivity,
+                    "Ce compte appartient à l’espace $espace. Connectez-vous depuis l’espace $espace.",
+                    Toast.LENGTH_LONG
+                ).show()
+                startActivity(Intent(this@LoginActivity, WelcomeActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                })
+                finish()
+                return
+            }
 
             val prefs = getSharedPreferences(Constants.PREF_NAME, MODE_PRIVATE)
             prefs.edit().apply {

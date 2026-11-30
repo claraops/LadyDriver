@@ -356,15 +356,31 @@ class FirebaseRepository {
             if (profileStatus != Constants.DRIVER_PROFILE_VALIDATED) {
                 return Result.failure(Exception("Profil non valide: commandez la validation de vos documents."))
             }
-            firestore.collection(Constants.RIDES_COLLECTION).document(rideId)
-                .update(
+            // Transaction : deux chauffeuses ne peuvent pas accepter la même
+            // course, et une course déjà prise ne peut pas être ré-acceptée
+            // depuis une activité restée dans la pile.
+            firestore.runTransaction { tx ->
+                val rideRef = firestore.collection(Constants.RIDES_COLLECTION).document(rideId)
+                val current = tx.get(rideRef).toObject(Ride::class.java)
+                    ?: throw IllegalStateException("Course introuvable")
+                val status = current.statut
+                if (status != Constants.RIDE_STATUS_WAITING && status != Constants.RIDE_STATUS_SCHEDULED) {
+                    throw IllegalStateException("Cette course n'est plus disponible")
+                }
+                if (!current.chauffeuseId.isNullOrBlank() && current.chauffeuseId != driverId) {
+                    throw IllegalStateException("Cette course a déjà été acceptée")
+                }
+                tx.update(
+                    rideRef,
                     mapOf(
                         "chauffeuseId" to driverId,
                         "statut" to Constants.RIDE_STATUS_ACCEPTED,
                         "dateAcceptation" to Timestamp.now(),
                         "etatsHistorique.${Constants.RIDE_STATUS_ACCEPTED}" to Timestamp.now()
                     )
-                ).await()
+                )
+                null
+            }.await()
             firestore.collection(Constants.DRIVERS_COLLECTION).document(driverId)
                 .update("statutConduite", Constants.DRIVER_STATUS_DRIVING, "estDisponible", false).await()
 
@@ -588,6 +604,21 @@ class FirebaseRepository {
         awaitClose { listener.remove() }
     }
 
+    /** Historique chauffeur en temps réel : filtré sur la chauffeuse assignée. */
+    fun observeDriverRides(driverId: String): Flow<List<Ride>> = callbackFlow {
+        val listener = firestore.collection(Constants.RIDES_COLLECTION)
+            .whereEqualTo("chauffeuseId", driverId)
+            .orderBy("dateDemande", Query.Direction.DESCENDING)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    close(error)
+                    return@addSnapshotListener
+                }
+                trySend(snapshot?.documents?.mapNotNull { it.toObject(Ride::class.java) } ?: emptyList())
+            }
+        awaitClose { listener.remove() }
+    }
+
     suspend fun getDriverRides(driverId: String): List<Ride> {
         return try {
             val snapshot = firestore.collection(Constants.RIDES_COLLECTION)
@@ -653,14 +684,13 @@ class FirebaseRepository {
         }
     }
 
-    /** Toutes les missions/réservations du chauffeur (acceptées ou terminées), triées récente d'abord. */
+    /** Missions du chauffeur : actives, planifiées et passées, triées récente d'abord. */
     suspend fun getDriverMissions(driverId: String): List<Ride> {
         return try {
             firestore.collection(Constants.RIDES_COLLECTION)
                 .whereEqualTo("chauffeuseId", driverId)
                 .get().await()
                 .documents.mapNotNull { it.toObject(Ride::class.java) }
-                .filter { it.estPlanifiee || it.statut == Constants.RIDE_STATUS_SCHEDULED || it.heureDepart != null }
                 .sortedWith(compareByDescending<Ride> { it.heureDepart ?: it.dateDemande.toDate().time })
         } catch (e: Exception) {
             Log.e(TAG, "getDriverMissions error: ${e.message}")

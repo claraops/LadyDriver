@@ -77,6 +77,27 @@ class DriverRidePreviewActivity : AppCompatActivity() {
             val rideResult = repository.getRideById(rideId!!)
             if (rideResult.isSuccess) {
                 val r = rideResult.getOrNull()!!
+                val me = repository.getCurrentUser()?.uid
+                // Une course déjà acceptée (par soi-même ou par une autre
+                // chauffeuse) ne doit pas rester "acceptable" depuis la fiche
+                // d'aperçu : on ouvre directement le suivi si elle est à nous.
+                if (r.statut != Constants.RIDE_STATUS_WAITING &&
+                    r.statut != Constants.RIDE_STATUS_SCHEDULED
+                ) {
+                    if (r.chauffeuseId == me && Constants.isActiveRide(r.statut)) {
+                        startActivity(Intent(this@DriverRidePreviewActivity, DriverRideActivity::class.java).apply {
+                            putExtra("ride_id", r.id)
+                        })
+                    } else {
+                        Toast.makeText(
+                            this@DriverRidePreviewActivity,
+                            "Cette course n'est plus disponible.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                    finish()
+                    return@launch
+                }
                 ride = r
                 binding.tvPickup.text = ReverseGeocodingUtils.formatDisplayAddress(r.depart.adresse, r.depart.lat, r.depart.lng)
                 binding.tvDestination.text = ReverseGeocodingUtils.formatDisplayAddress(r.arrivee.adresse, r.arrivee.lat, r.arrivee.lng)
@@ -116,10 +137,10 @@ class DriverRidePreviewActivity : AppCompatActivity() {
             if (!::googleMap.isInitialized) return@launch
             if (points.isNotEmpty()) {
                 routeCasing = googleMap.addPolyline(
-                    PolylineOptions().addAll(points).width(22f).color(0x66EF4444.toInt()).zIndex(1f)
+                    PolylineOptions().addAll(points).width(22f).color(0x661E88E5.toInt()).zIndex(1f)
                 )
                 routeLine = googleMap.addPolyline(
-                    PolylineOptions().addAll(points).width(10f).color(0xFFEF4444.toInt()).zIndex(2f)
+                    PolylineOptions().addAll(points).width(10f).color(0xFF1E88E5.toInt()).zIndex(2f)
                 )
             }
             if (RouteUtils.distanceKm(start, end) < 0.05) {

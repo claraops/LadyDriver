@@ -156,7 +156,7 @@
                     android:layout_width="12dp"
                     android:layout_height="12dp"
                     android:src="@drawable/ic_pickup"
-                    app:tint="#10B981" />
+                    app:tint="@color/brand_primary" />
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_weight="1"
@@ -198,7 +198,7 @@
                     android:layout_width="12dp"
                     android:layout_height="12dp"
                     android:src="@drawable/ic_destination"
-                    app:tint="#EF4444" />
+                    app:tint="@color/brand_primary" />
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_weight="1"
@@ -252,7 +252,7 @@
                 android:layout_marginTop="12dp"
                 android:text="Accepter la course"
                 android:textColor="@android:color/white"
-                android:backgroundTint="#10B981"
+                android:backgroundTint="@color/blue_primary"
                 app:cornerRadius="26dp"
                 android:textAllCaps="false"
                 android:textSize="16sp"
@@ -265,7 +265,7 @@
                 android:layout_marginTop="8dp"
                 android:text="Arrivé au point de rendez-vous"
                 android:textColor="@android:color/white"
-                android:backgroundTint="#F59E0B"
+                android:backgroundTint="@color/blue_dark"
                 app:cornerRadius="26dp"
                 android:textAllCaps="false"
                 android:textSize="15sp"

@@ -61,7 +61,7 @@
                 android:text="Terminée"
                 android:textSize="11sp"
                 android:textStyle="bold"
-                android:textColor="#047857" />
+                android:textColor="#334155" />
         </LinearLayout>
 
         <LinearLayout
@@ -79,7 +79,7 @@
                 <View
                     android:layout_width="9dp"
                     android:layout_height="9dp"
-                    android:background="@drawable/bg_dot_primary" />
+                    android:background="@drawable/bg_dot_neutral" />
 
                 <View
                     android:layout_width="2dp"
@@ -89,7 +89,7 @@
                 <View
                     android:layout_width="9dp"
                     android:layout_height="9dp"
-                    android:background="@drawable/bg_dot_accent" />
+                    android:background="@drawable/bg_dot_neutral" />
             </LinearLayout>
 
             <LinearLayout

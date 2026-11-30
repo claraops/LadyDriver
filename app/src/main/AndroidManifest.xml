@@ -60,6 +60,7 @@
         <activity android:name=".activities.driver.DriverEarningsActivity" android:exported="false" />
         <activity android:name=".activities.driver.DriverDocumentsActivity" android:exported="false" />
         <activity android:name=".activities.driver.DriverProfileActivity" android:exported="false" />
+        <activity android:name=".activities.driver.DriverHistoryActivity" android:exported="false" />
         <activity android:name=".activities.driver.DriverRatingActivity" android:exported="false" />
 
         <activity android:name=".activities.admin.AdminDashboardActivity" android:exported="false" />

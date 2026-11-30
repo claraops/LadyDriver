@@ -58,14 +58,32 @@ class DriverRideActivity : AppCompatActivity() {
     private var lastRouteStart: LatLng? = null
     private var ratingLaunched = false
     private var previousStatus: String? = null
+    private var historyMode = false
+    private var captureEnCours = false
 
     private val requestTrackingPermissions = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { }
+    ) { granted ->
+        if (granted.values.all { it }) {
+            enableLocation()
+            ride?.statut?.let { updateUIForStatus(it) }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        val role = getSharedPreferences(Constants.PREF_NAME, MODE_PRIVATE)
+            .getString(Constants.PREF_USER_ROLE, null)
+        if (role != "driver") {
+            startActivity(Intent(this, com.ladydriver.app.activities.welcome.WelcomeActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            })
+            finish()
+            return
+        }
+
+        historyMode = intent.getBooleanExtra("history_mode", false)
         binding = ActivityDriverRideBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -271,63 +289,81 @@ class DriverRideActivity : AppCompatActivity() {
         }
     }
 
+    private fun hideActions() {
+        binding.btnAccept.visibility = View.GONE
+        binding.btnArrived.visibility = View.GONE
+        binding.btnStart.visibility = View.GONE
+        binding.btnComplete.visibility = View.GONE
+    }
+
     private fun updateUIForStatus(status: String) {
         when (status) {
             "en_attente" -> {
                 binding.tvStatus.text = "Nouvelle course disponible"
+                hideActions()
                 binding.btnAccept.visibility = View.VISIBLE
-                binding.btnArrived.visibility = View.GONE
-                binding.btnStart.visibility = View.GONE
-                binding.btnComplete.visibility = View.GONE
                 binding.layoutPassenger.visibility = View.GONE
                 binding.divider.visibility = View.GONE
             }
             "acceptee", "chauffeur_en_route" -> {
                 binding.tvStatus.text = "En route vers le client"
-                binding.btnAccept.visibility = View.GONE
+                hideActions()
                 binding.btnArrived.visibility = View.VISIBLE
                 binding.btnArrived.isEnabled = true
-                binding.btnStart.visibility = View.GONE
-                binding.btnComplete.visibility = View.GONE
                 binding.layoutPassenger.visibility = View.VISIBLE
                 binding.divider.visibility = View.VISIBLE
                 loadPassengerInfo()
+                // Itinéraire GPS immédiat, avant même le premier fix GPS.
                 updateMapRouteToPickup()
             }
             "arrivee" -> {
                 binding.tvStatus.text = "Arrivé chez le client"
-                binding.btnAccept.visibility = View.GONE
-                binding.btnArrived.visibility = View.GONE
+                hideActions()
                 binding.btnStart.visibility = View.VISIBLE
                 binding.btnStart.isEnabled = true
-                binding.btnComplete.visibility = View.GONE
+                binding.layoutPassenger.visibility = View.VISIBLE
+                binding.divider.visibility = View.VISIBLE
+                loadPassengerInfo()
+                // Aperçu de l'itinéraire vers la destination avant le départ.
+                updateMapRouteToDestination()
             }
             "en_cours" -> {
                 binding.tvStatus.text = "Course en cours"
-                binding.btnAccept.visibility = View.GONE
-                binding.btnArrived.visibility = View.GONE
-                binding.btnStart.visibility = View.GONE
+                hideActions()
                 binding.btnComplete.visibility = View.VISIBLE
                 binding.btnComplete.isEnabled = true
                 updateMapRouteToDestination()
             }
             "terminee" -> {
                 binding.tvStatus.text = "Course terminée"
-                lifecycleScope.launch {
-                    delay(1000)
-                    if (!ratingLaunched) {
-                        ratingLaunched = true
-                        val passengerId = ride?.passagerId
-                        if (passengerId != null) {
-                            startActivity(Intent(this@DriverRideActivity, DriverRatingActivity::class.java).apply {
-                                putExtra("ride_id", rideId)
-                                putExtra("passenger_id", passengerId)
-                            })
-                        }
-                    }
-                    finish()
-                }
+                hideActions()
+                // En mode historique ou pendant la capture, on ne relance ni
+                // notation ni fermeture : le flux de paiement garde la main.
+                if (!historyMode && !captureEnCours) finishRideFlow()
             }
+            "annulee" -> {
+                binding.tvStatus.text = "Course annulée"
+                hideActions()
+                binding.layoutPassenger.visibility = View.GONE
+                binding.divider.visibility = View.GONE
+            }
+        }
+    }
+
+    /** Note du passager puis retour à l'accueil, une seule fois par course. */
+    private fun finishRideFlow() {
+        if (historyMode || ratingLaunched) return
+        ratingLaunched = true
+        lifecycleScope.launch {
+            delay(1000)
+            val passengerId = ride?.passagerId
+            if (passengerId != null) {
+                startActivity(Intent(this@DriverRideActivity, DriverRatingActivity::class.java).apply {
+                    putExtra("ride_id", rideId)
+                    putExtra("passenger_id", passengerId)
+                })
+            }
+            finish()
         }
     }
 
@@ -378,7 +414,12 @@ class DriverRideActivity : AppCompatActivity() {
         ride?.let { r ->
             if (!::googleMap.isInitialized) return
             val end = LatLng(r.depart.lat, r.depart.lng)
-            val start = currentPosition() ?: end
+            val start = currentPosition()
+            if (start == null) {
+                showGpsFallback()
+                drawRoute(LatLng(r.depart.lat, r.depart.lng), LatLng(r.arrivee.lat, r.arrivee.lng))
+                return
+            }
             lastRouteStart = start
             drawRoute(start, end)
         }
@@ -388,10 +429,20 @@ class DriverRideActivity : AppCompatActivity() {
         ride?.let { r ->
             if (!::googleMap.isInitialized) return
             val end = LatLng(r.arrivee.lat, r.arrivee.lng)
-            val start = currentPosition() ?: end
+            val start = currentPosition()
+            if (start == null) {
+                showGpsFallback()
+                drawRoute(LatLng(r.depart.lat, r.depart.lng), end)
+                return
+            }
             lastRouteStart = start
             drawRoute(start, end)
         }
+    }
+
+    private fun showGpsFallback() {
+        binding.tvRouteEta.visibility = View.VISIBLE
+        binding.tvRouteEta.text = "Position GPS en cours · itinéraire de référence affiché"
     }
 
     private fun currentPosition(): LatLng? {
@@ -413,26 +464,52 @@ class DriverRideActivity : AppCompatActivity() {
         }
 
         binding.btnArrived.setOnClickListener {
+            binding.btnArrived.isEnabled = false
             lifecycleScope.launch {
-                repository.arriveAtPickup(rideId!!)
-                Toast.makeText(this@DriverRideActivity, "Arrivé au point de rendez-vous", Toast.LENGTH_SHORT).show()
+                val result = repository.arriveAtPickup(rideId!!)
+                binding.btnArrived.isEnabled = true
+                if (result.isSuccess) {
+                    Toast.makeText(this@DriverRideActivity, "Arrivé au point de rendez-vous", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(
+                        this@DriverRideActivity,
+                        "Impossible d'enregistrer l'arrivée : ${result.exceptionOrNull()?.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
             }
         }
 
         binding.btnStart.setOnClickListener {
+            binding.btnStart.isEnabled = false
             lifecycleScope.launch {
-                repository.startRide(rideId!!)
-                Toast.makeText(this@DriverRideActivity, "Course démarrée", Toast.LENGTH_SHORT).show()
+                val result = repository.startRide(rideId!!)
+                binding.btnStart.isEnabled = true
+                if (result.isSuccess) {
+                    Toast.makeText(this@DriverRideActivity, "Course démarrée", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(
+                        this@DriverRideActivity,
+                        "Impossible de démarrer : ${result.exceptionOrNull()?.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
             }
         }
 
         binding.btnComplete.setOnClickListener {
             binding.btnComplete.isEnabled = false
+            captureEnCours = true
             lifecycleScope.launch {
-                val currentRideId = rideId ?: return@launch
+                val currentRideId = rideId ?: run {
+                    captureEnCours = false
+                    binding.btnComplete.isEnabled = true
+                    return@launch
+                }
                 val finalPrice = ride?.totalAPayer() ?: 0.0
                 val completed = repository.completeRide(currentRideId, finalPrice)
                 if (completed.isFailure) {
+                    captureEnCours = false
                     binding.btnComplete.isEnabled = true
                     Toast.makeText(
                         this@DriverRideActivity,
@@ -455,6 +532,9 @@ class DriverRideActivity : AppCompatActivity() {
                         Toast.LENGTH_LONG
                     ).show()
                 }
+                captureEnCours = false
+                // On ne quitte la course qu'après la tentative de capture.
+                finishRideFlow()
             }
         }
 
@@ -495,15 +575,18 @@ class DriverRideActivity : AppCompatActivity() {
             if (!::googleMap.isInitialized) return@launch
             val points = info?.points
             if (points.isNullOrEmpty()) {
+                binding.tvRouteEta.visibility = View.VISIBLE
+                binding.tvRouteEta.text = "Itinéraire indisponible · vérifiez la connexion"
+                RouteUtils.lastError?.let { android.util.Log.w("DriverRide", "route: $it") }
                 fitCameraToApart(start, end)
                 return@launch
             }
 
             routeCasing = googleMap.addPolyline(
-                PolylineOptions().addAll(points).width(22f).color(0x66EF4444.toInt()).zIndex(1f)
+                PolylineOptions().addAll(points).width(22f).color(0x661E88E5.toInt()).zIndex(1f)
             )
             routeLine = googleMap.addPolyline(
-                PolylineOptions().addAll(points).width(10f).color(0xFFEF4444.toInt()).zIndex(2f)
+                PolylineOptions().addAll(points).width(10f).color(0xFF1E88E5.toInt()).zIndex(2f)
             )
             fitCameraToApart(start, end)
             binding.tvRouteEta.visibility = android.view.View.VISIBLE

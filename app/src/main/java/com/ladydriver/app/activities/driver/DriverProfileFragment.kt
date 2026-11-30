@@ -121,7 +121,7 @@ class DriverProfileFragment : Fragment() {
             Toast.makeText(requireContext(), "Paiement : Virement bancaire", Toast.LENGTH_SHORT).show()
         }
         binding.layoutHistory.setOnClickListener {
-            startActivity(Intent(requireContext(), com.ladydriver.app.activities.passenger.PassengerHistoryActivity::class.java))
+            startActivity(Intent(requireContext(), DriverHistoryActivity::class.java))
         }
         binding.layoutSettings.setOnClickListener {
             Toast.makeText(requireContext(), "Paramètres (bientôt disponible)", Toast.LENGTH_SHORT).show()

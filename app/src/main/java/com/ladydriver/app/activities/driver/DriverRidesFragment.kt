@@ -63,8 +63,11 @@ class DriverRidesFragment : Fragment() {
     }
 
     private fun openMission(ride: Ride) {
+        val isHistory = ride.statut == Constants.RIDE_STATUS_COMPLETED ||
+                ride.statut == Constants.RIDE_STATUS_CANCELLED
         startActivity(Intent(requireContext(), DriverRideActivity::class.java).apply {
             putExtra("ride_id", ride.id)
+            putExtra("history_mode", isHistory)
         })
     }
 
@@ -96,9 +99,7 @@ class DriverRidesFragment : Fragment() {
             holder.tvMissionTime.text = SimpleDateFormat("E d MMM · HH:mm", Locale.getDefault())
                 .format(java.util.Date(millis))
                 .replaceFirstChar { it.uppercase() }
-            val (label, bg) = statusOf(ride.statut)
-            holder.tvStatus.text = label
-            holder.tvStatus.setBackgroundResource(bg)
+            holder.tvStatus.text = statusLabel(ride.statut)
             holder.tvTrip.text = ride.numeroCourse.ifBlank { "#${ride.id.take(8)}" }
             holder.tvPickup.text = ReverseGeocodingUtils.formatDisplayAddress(ride.depart.adresse, ride.depart.lat, ride.depart.lng)
             holder.tvDestination.text = ReverseGeocodingUtils.formatDisplayAddress(ride.arrivee.adresse, ride.arrivee.lat, ride.arrivee.lng)
@@ -108,14 +109,16 @@ class DriverRidesFragment : Fragment() {
 
         override fun getItemCount(): Int = missions.size
 
-        private fun statusOf(statut: String): Pair<String, Int> = when (statut) {
-            Constants.RIDE_STATUS_SCHEDULED -> "Disponible" to R.drawable.bg_badge_green
-            Constants.RIDE_STATUS_ACCEPTED -> "Acceptée" to R.drawable.bg_badge_blue
-            Constants.RIDE_STATUS_DRIVER_ARRIVING, Constants.RIDE_STATUS_ARRIVED -> "En route vers le client" to R.drawable.bg_badge_amber
-            Constants.RIDE_STATUS_STARTED -> "En cours" to R.drawable.bg_badge_blue
-            Constants.RIDE_STATUS_COMPLETED -> "Terminée" to R.drawable.bg_badge_gray
-            Constants.RIDE_STATUS_CANCELLED -> "Annulée" to R.drawable.bg_badge_red
-            else -> statut to R.drawable.bg_badge_gray
+        /** Badges neutres (bleu/gris) : l'historique reste lisible sans palette signalétique. */
+        private fun statusLabel(statut: String): String = when (statut) {
+            Constants.RIDE_STATUS_SCHEDULED -> "Programmée"
+            Constants.RIDE_STATUS_ACCEPTED -> "Acceptée"
+            Constants.RIDE_STATUS_DRIVER_ARRIVING -> "En route vers le client"
+            Constants.RIDE_STATUS_ARRIVED -> "Arrivée chez le client"
+            Constants.RIDE_STATUS_STARTED -> "En cours"
+            Constants.RIDE_STATUS_COMPLETED -> "Terminée"
+            Constants.RIDE_STATUS_CANCELLED -> "Annulée"
+            else -> statut.replace('_', ' ')
         }
     }
 }

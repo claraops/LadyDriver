@@ -13,8 +13,15 @@ import java.util.Locale
 
 class RideHistoryAdapter(
     private val driverNames: () -> Map<String, String> = { emptyMap() },
-    private val onRideClick: (Ride) -> Unit
+    private val onRideClick: (Ride) -> Unit,
+    private val passengerNames: () -> Map<String, String> = { emptyMap() },
+    private val driverMode: Boolean = false
 ) : RecyclerView.Adapter<RideHistoryAdapter.ViewHolder>() {
+
+    // Palette sobre : bleu de marque + gris ardoise, pas de vert/orange/rouge.
+    private val neutralText = Color.parseColor("#334155")
+    private val neutralSoft = Color.parseColor("#64748B")
+    private val neutralBg = Color.parseColor("#E2E8F0")
 
     private var rides = listOf<Ride>()
     private val dateFmt = SimpleDateFormat("dd MMM yyyy · HH:mm", Locale.FRANCE)
@@ -52,38 +59,43 @@ class RideHistoryAdapter(
                 ride.arrivee.adresse, ride.arrivee.lat, ride.arrivee.lng
             )
             binding.tvFromTo.text = "$depart → $arrivee"
-            binding.tvDriver.text = ride.chauffeuseId?.let { driverNames()[it] }
-                ?.takeIf { it.isNotBlank() }
-                ?.let { "Chauffeuse : $it" } ?: "Chauffeuse non assignée"
+            binding.tvDriver.text = if (driverMode) {
+                passengerNames()[ride.passagerId]?.takeIf { it.isNotBlank() }
+                    ?.let { "Passagère : $it" } ?: "Passagère"
+            } else {
+                ride.chauffeuseId?.let { driverNames()[it] }
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { "Chauffeuse : $it" } ?: "Chauffeuse non assignée"
+            }
 
             binding.tvPrice.text = Constants.formatAmount(
                 (ride.prixFinal ?: ride.prixEstime).coerceAtLeast(0.0)
             )
             binding.tvDistance.text = String.format(Locale.FRANCE, "%.1f km", ride.distanceKm)
 
-            val (statusText, statusColor, statusBg) = when (ride.statut) {
-                Constants.RIDE_STATUS_COMPLETED -> Triple("Terminée", "#047857", "#D1FAE5")
-                Constants.RIDE_STATUS_CANCELLED -> Triple("Annulée", "#DC2626", "#FEE2E2")
-                Constants.RIDE_STATUS_STARTED -> Triple("En cours", "#B45309", "#FEF3C7")
-                Constants.RIDE_STATUS_DRIVER_ARRIVING, Constants.RIDE_STATUS_ARRIVED -> Triple("Chauffeur en route", "#1D4ED8", "#E0F2FE")
-                Constants.RIDE_STATUS_ACCEPTED -> Triple("Acceptée", "#1D4ED8", "#E0F2FE")
-                else -> Triple(ride.statut.replace('_', ' '), "#475569", "#F1F5F9")
+            val statusText = when (ride.statut) {
+                Constants.RIDE_STATUS_COMPLETED -> "Terminée"
+                Constants.RIDE_STATUS_CANCELLED -> "Annulée"
+                Constants.RIDE_STATUS_STARTED -> "En cours"
+                Constants.RIDE_STATUS_DRIVER_ARRIVING, Constants.RIDE_STATUS_ARRIVED -> "Chauffeur en route"
+                Constants.RIDE_STATUS_ACCEPTED -> "Acceptée"
+                else -> ride.statut.replace('_', ' ')
             }
             binding.tvStatus.text = statusText
-            binding.tvStatus.setTextColor(Color.parseColor(statusColor))
-            binding.tvStatus.backgroundTintList = ColorStateList.valueOf(Color.parseColor(statusBg))
+            binding.tvStatus.setTextColor(neutralText)
+            binding.tvStatus.backgroundTintList = ColorStateList.valueOf(neutralBg)
 
-            val (paymentText, paymentColor) = when (ride.paiementStatut) {
-                Constants.PAYMENT_STATUS_SUCCESS -> "Payé" to Color.parseColor("#10B981")
-                Constants.PAYMENT_STATUS_AUTHORIZED -> "Pré-autorisé" to Color.parseColor("#2563EB")
-                Constants.PAYMENT_STATUS_PENDING -> "Espèces à régler" to Color.parseColor("#F59E0B")
-                Constants.PAYMENT_STATUS_PROCESSING -> "En cours" to Color.parseColor("#F59E0B")
-                Constants.PAYMENT_STATUS_RELEASED -> "Libéré" to Color.parseColor("#64748B")
-                Constants.PAYMENT_STATUS_FAILED, Constants.PAYMENT_STATUS_EXPIRED -> "Échec" to Color.parseColor("#DC2626")
-                else -> "" to Color.TRANSPARENT
+            val paymentText = when (ride.paiementStatut) {
+                Constants.PAYMENT_STATUS_SUCCESS -> "Payé"
+                Constants.PAYMENT_STATUS_AUTHORIZED -> "Pré-autorisé"
+                Constants.PAYMENT_STATUS_PENDING -> "Espèces à régler"
+                Constants.PAYMENT_STATUS_PROCESSING -> "En cours"
+                Constants.PAYMENT_STATUS_RELEASED -> "Libéré"
+                Constants.PAYMENT_STATUS_FAILED, Constants.PAYMENT_STATUS_EXPIRED -> "Échec"
+                else -> ""
             }
             binding.tvPaymentStatus.text = paymentText
-            binding.tvPaymentStatus.setTextColor(paymentColor)
+            binding.tvPaymentStatus.setTextColor(if (paymentText.isBlank()) Color.TRANSPARENT else neutralSoft)
         }
     }
 }

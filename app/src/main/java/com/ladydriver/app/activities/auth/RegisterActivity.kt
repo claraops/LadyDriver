@@ -17,14 +17,18 @@ class RegisterActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityRegisterBinding
     private val repository = FirebaseRepository()
+    private var forcedRole: String = "passenger"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityRegisterBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        val role = intent.getStringExtra("role") ?: "passenger"
-        binding.switchRole.isChecked = role == "driver"
+        // L'espace d'entrée (client ou chauffeur) décide du rôle : on ne permet
+        // pas de changer de case pour créer un profil dans l'autre espace.
+        forcedRole = intent.getStringExtra("role") ?: "passenger"
+        binding.switchRole.isChecked = forcedRole == "driver"
+        binding.switchRole.isEnabled = false
 
         binding.btnBack.setOnClickListener { finish() }
         binding.btnRegister.setOnClickListener { register() }
@@ -37,7 +41,7 @@ class RegisterActivity : AppCompatActivity() {
         val telephone = binding.etTelephone.text.toString().trim()
         val password = binding.etPassword.text.toString()
         val confirm = binding.etConfirmPassword.text.toString()
-        val isDriver = binding.switchRole.isChecked
+        val isDriver = forcedRole == "driver"
 
         if (nomComplet.isEmpty() || email.isEmpty() || telephone.isEmpty()) {
             Toast.makeText(this, "Veuillez remplir tous les champs", Toast.LENGTH_SHORT).show()
